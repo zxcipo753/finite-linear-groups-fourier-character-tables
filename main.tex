@@ -2013,6 +2013,24 @@ six-factor product, a dense rank-one perturbation and an incorrect adjoint as a 
 The time-expansion rank comparisons use partial-sum circuits with one to five time copies modulo
 $1009$. The general closure statement in \sect{7.7} is the external lemma cited there.
 
+\lead{Formalization}
+The Lean~4 formalization covers Fourier inversion and central convolution in complex Wedderburn coordinates, the scalar-center reduction for $\GL_n(\F_q)$ and selected finite incidence, interpolation and rank estimates, leaving the full proofs of Theorems~\ref{thm:main}--\ref{thm:nr} outside its scope.
+The finite circuit reductions include transposition and the passage from width to size under an
+abelian block bound. For non-rigidity, Lean tracks rank and sparsity under sums, products and
+transposition. The full proofs remain analytic. In particular, the factorizations for the four
+families, the spectral lower bound for incidence and the asymptotic rank savings are outside Lean.
+
+The theorem \texttt{recover\_column} proves a word-indexed variant of \eqref{eq:11.2} with shifts of degree at most $|W|$.
+Each position indexed by $W$ contributes either $1$ or a separating character. Distinct words
+can give the same monomial. The set $\Gamma$ in \sect{11.2} uses monomials of degree at most
+$|W|-1$. The exported identity gives no such support bound, and \texttt{interpolation} requires
+a good shifted row for every word, even when its coefficient vanishes.
+
+The companion contains 117 source theorems. The checker \texttt{nanoda\_bin} verified 59,013
+declarations, including dependencies and generated declarations. The proofs contain no
+\texttt{sorry} placeholders and use only the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
 \appendix
 \section{Alternative lower bounds in restricted ranges}\label{sec:A}
 
@@ -2129,7 +2147,7 @@ entirely.
 \section*{Author contributions and use of AI}
 \phantomsection
 \addcontentsline{toc}{section}{Author contributions and use of AI}
-This work was carried out with AI assistance from Antigravity and Codex for literature synthesis, proof exploration, computational verification, and manuscript preparation. All mathematical statements, proofs, and computations were independently audited and verified by the authors, who take full responsibility for the content.
+This work was carried out with AI assistance from Antigravity and Codex for literature synthesis, proof exploration, computational verification, Lean 4 formalization, and manuscript preparation. All mathematical statements, proofs, and computations were independently audited and verified by the authors, who take full responsibility for the content.
 
 \begingroup
 \small
