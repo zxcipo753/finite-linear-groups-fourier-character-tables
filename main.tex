@@ -1,0 +1,2254 @@
+\documentclass[11pt,letterpaper,twoside]{article}
+\ifdefined\pdfsuppressptexinfo
+  \pdfsuppressptexinfo=7
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1.13in,top=1.05in,bottom=1.08in,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{26,63,97}
+\usepackage[unicode,colorlinks,linkcolor=navy,citecolor=navy,urlcolor=navy,
+  bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={Fourier Transforms and Character Tables of Finite Linear Groups in Fixed Dimension},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Linear circuit complexity and matrix rigidity},
+  pdfkeywords={finite groups, Fourier transform, character table, linear circuits, projective incidence}}
+\usepackage{bookmark}
+\urlstyle{same}
+\raggedbottom
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem*{projection}{Projection lemma}
+\newtheorem*{interpolation}{Interpolation lemma}
+\newtheorem*{costlemma}{Cost lemma}
+\newtheorem*{cyclicestimate}{Cyclic estimate}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\NR}{\textup{(NR)}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\lead}[1]{\par\addvspace{.6\baselineskip}\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\sect}[1]{\S\ref{sec:#1}}
+\newcommand{\sects}[2]{\S\S\ref{sec:#1}--\ref{sec:#2}}
+\makeatletter
+\def\ps@running{%
+  \def\@oddhead{\small\scshape Fourier transforms of finite linear groups\hfil\normalfont\small\thepage}%
+  \def\@evenhead{\normalfont\small\thepage\hfil\scshape Qian Peng and Peiwei Wu}%
+  \let\@evenfoot\@empty\let\@oddfoot\@empty}
+\makeatother
+\pagestyle{running}
+
+\title{\LARGE\bfseries Fourier Transforms and Character Tables of\\[3pt]
+  Finite Linear Groups in Fixed Dimension}
+\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}} \and Peiwei Wu}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For fixed $n\ge2$, we determine the logarithmic exponent of the full complex Fourier transform and
+the ordinary character table of $\GL_n(\F_q)$, $\SL_n(\F_q)$ and their projective quotients. In
+either direction, at matrix order $X$, the optimal exact nonuniform linear circuit size is $X(\log
+X)^{1/2+o(1)}$ as $q$ ranges over prime powers. For the full transform we construct unitary bases
+for the upper bound. The lower bound holds under arbitrary independent similarities in the
+irreducible representations. We reduce all coordinates to abelian transforms of total order $O_n(X)$
+and linear maps of total support $O_n(X)$. For groups with bounded center, trace-zero convolution
+leads to point--hyperplane incidence. We prove the same exponent for incidence in every fixed
+projective dimension at least two, even after arbitrary positive-density restrictions on both sides.
+Interpolation in the principal series gives a table lower bound for split simple groups of fixed
+root datum and their central quotients. We also obtain sparse-plus-low-rank decompositions for
+invariant convolution and ordinary tables.
+\end{abstract}
+
+\section{Introduction and results}\label{sec:1}
+
+For a finite group $G$, the identity $\sum_{\pi\in\Irr G}(\dim\pi)^2=|G|$ counts the scalar outputs
+of its Fourier transform. When $G$ is nonabelian, the outputs form matrix blocks. Even a change
+of basis in one large block can be expensive. How much of the
+transform can one compute at the cost of an abelian transform of the same order? The question has
+two sides. An algorithm must account for every matrix coordinate, including those that occur with
+small multiplicity. A lower bound must survive the freedom to choose a different basis in each
+irreducible representation.
+
+Fix $n\ge2$ and put $F=\F_q$, where $q=p^e$ tends to infinity through arbitrary prime powers. Write
+$G_n=\GL_n(F)$ and $S_n=\SL_n(F)$. Throughout the main results let
+\[
+  G\in\{G_n,S_n,\PGL_n(F),\PSL_n(F)\},\qquad
+  N=|G|,\qquad M=k(G),
+\]
+where $k(G)$ is the number of conjugacy classes. With one representative $g_C$ of each class $C$,
+the two matrices we study are
+\[
+ U_G a=\left(\sqrt{\frac{\dim\pi}{N}}\sum_{g\in G}a_g\pi(g)\right)_{\pi\in\Irr G},
+ \qquad X_G=\bigl(\chi_\pi(g_C)\bigr)_{\pi,C}.
+\]
+Their orders are $N$ and $M$, respectively. We count additions and multiplications by arbitrary
+complex constants in an exact nonuniform linear circuit with reuse. Constants and wiring may depend
+on the group, the field and the chosen bases, independently of the input.
+
+\begin{theorem}[Logarithmic exponent]\label{thm:main}
+For each fixed $\epsilon>0$, the upper and lower bounds below hold uniformly in $q$ for each of the
+four groups. Each bound applies in both directions.
+\[
+\begin{array}{@{}lll@{}}
+\toprule
+\text{Matrix} & \text{Lower bound} & \text{Upper bound}\\
+\midrule
+ U_G,\ U_G^{-1} & \Omega_n(N\sqrt{\log N}) &
+ O_{n,\epsilon}\bigl(N(1+\log N)^{1/2+\epsilon}\bigr)\\[2pt]
+ X_G,\ X_G^{-1} & \Omega_n(M\sqrt{\log M}) &
+ O_{n,\epsilon}\bigl(M(1+\log M)^{1/2+\epsilon}\bigr)\\
+\bottomrule
+\end{array}
+\]
+The upper bounds for $U_G$ and $U_G^{-1}$ hold in the same constructed unitary bases. Both lower
+bounds for the full transform hold for every choice of invertible matrices $B_\pi$ replacing
+$\pi(g)$ by $B_\pi^{-1}\pi(g)B_\pi$, independently for each $\pi$ and $q$.
+\end{theorem}
+
+Thus at order $X=N$ or $M$ the minimum size in either direction is $X(\log X)^{1/2+o(1)}$,
+minimizing also over representation bases in the group case. The upper endpoint $O(X\sqrt{\log X})$
+remains open. The basis quantifier concerns similarities within representations. It excludes
+arbitrary linear mixing of the $(\dim\pi)^2$ entries of a block. We give no near-linear upper bound
+for every prescribed basis.
+
+\begin{theorem}[Linear total width]\label{thm:width}
+For the upper bounds in Theorem~\ref{thm:main}, each matrix of order $X$ factors through a bounded
+number of layers of abelian Fourier transforms and sparse linear maps. The sum of the orders of all
+abelian transforms, counting repetitions, is $O_n(X)$. The other maps have $O_n(X)$ nonzero entries
+in total. In particular, classical FFTs give $O_n(X\log X)$ operations in either direction.
+\end{theorem}
+
+A transform applied separately to $b$ fibers of length $h$ contributes $bh$ to the width. This
+accounting matters when a large change of basis occurs for many different representation labels. We
+perform the change for a whole family by first returning to coset coordinates, where the same group
+element acts by a permutation and phases. The construction includes nongeneric representations,
+split constituents and the scalar sectors needed for both projective quotients. It gives no bound on
+preprocessing time, bit complexity, conditioning or circuit depth.
+
+The abelian theorem of OpenAI~\cite[Theorem~1.1]{O} now gives the upper bounds in
+Theorem~\ref{thm:main}. Any improvement to the abelian upper endpoint would pass through
+Theorem~\ref{thm:width}. For a lower bound, the scalar center of $G_n$ supplies many simultaneous
+cyclic transforms. In the other three groups the center has bounded order. We use the central
+function $[\,\tr(g)=0\,]$, which is well defined on projective classes. The equation
+$\tr(gk^{-1})=0$ describes projective incidence after inverting the column labels. Restricting
+determinants may remove a positive fraction of both sets of labels. This leads to a separate result.
+
+\begin{theorem}[Restricted incidence]\label{thm:inc}
+Fix $d\ge1$ and $c>0$. Of the $P=(q^{d+2}-1)/(q-1)$ points and the $P$ hyperplanes in projective
+dimension $d+1$, retain arbitrary subsets of size at least $cP$ on each side. The incidence matrix
+requires $\Omega_{c,d}(P\sqrt{\log P})$ operations and admits $O_{d,\epsilon}(P(1+\log
+P)^{1/2+\epsilon})$ operations for every fixed $\epsilon>0$. Convolution by the trace-zero indicator
+on $S_n,\PGL_n(F),\PSL_n(F)$ satisfies the same bounds at order $N$, with constants depending on $n$
+and, for the upper bound, on $\epsilon$.
+\end{theorem}
+
+The lower bound uses paired permutations of the two masks and a stability estimate for affine
+incidence. The latter combines the complementary-input lemma of Gladden~\cite[Lemma~2.1]{G} with
+time expansion~\cite[Lemma~3.3]{O}. On character tables a different reduction is available. A
+bounded number of shifted principal-series rows separates the terms in a Weyl orbit sum, recovering
+a complete torus transform from regular entries.
+
+\begin{theorem}[Ordinary character tables]\label{thm:tables}
+Let $H$ be the rational points of a split connected simple algebraic group of fixed root datum with
+ordinary $q$-Frobenius, or a quotient of these points by a rational central subgroup. At $M=k(H)$
+the ordinary complex table and its inverse each require $\Omega(M\sqrt{\log M})$ operations. The
+implicit constant depends only on the root datum.
+\end{theorem}
+
+This includes $\mathrm{Sp}_{2m}(F)$ for fixed $m$. The table upper bound of Theorem~\ref{thm:main}
+is confined to the four indicated families. In particular we do not deduce a full group transform
+for arbitrary split simple groups from Theorem~\ref{thm:tables}.
+
+\lead{Non-rigidity}
+For a matrix $S$ write $\deg S$ for the largest support size of any row or column. A matrix $A$ of
+order $X$ over a specified field has property \NR\ if it admits a decomposition
+\begin{equation*}
+ A=L+S,\qquad \rank L\le X\exp\bigl(-(\log X)^{0.60}\bigr),
+ \qquad \deg S\le X^{o(1)}. \tag{NR}
+\end{equation*}
+In particular, for any fixed $\varepsilon>0$ changing at most $X^{1+o(1)}$ entries suffices to lower
+the rank to $\lfloor\varepsilon X\rfloor$ or less. Logarithms are natural unless specified. Write
+$U_n$ for the upper unitriangular subgroup and put
+\[
+ b_n=\binom n2,\qquad d_n=b_n+n,\qquad Q=\log q,\qquad
+ D_n=\left\{\begin{pmatrix}h&x\\0&1\end{pmatrix}:
+       h\in S_{n-1},\ x\in F^{n-1}\right\}.
+\]
+The notation $U_G$ always refers to the transform, with a group as subscript.
+
+\begin{theorem}[Sparse-plus-low-rank decompositions]\label{thm:nr}
+The following assertions hold uniformly for fixed dimensions and coefficient field.
+\begin{enumerate}
+\item In the bases of Theorem~\ref{thm:width}, $U_G$ and its inverse have \NR\ over $\C$. The
+ordinary tables of the groups in Theorems~\ref{thm:main} and~\ref{thm:tables} have \NR\ over $\C$
+and under consistent reduction of the ordinary entries to a finite field containing them.
+\item Let $K=\C$ or any fixed finite field. For every class function $f:G\to K$ the matrix
+$(f(gk))_{g,k\in G}$ has \NR\ at order $N$, with either index optionally inverted. On $G_n,S_n$
+invariance under conjugation by $D_n$ suffices.
+\item In defining characteristic, conjugation invariance under $U_n$ or its image suffices on all
+four groups. This assertion extends to split Chevalley groups of fixed root datum with their
+standard maximal unipotent subgroup and to bounded central quotients.
+\end{enumerate}
+\end{theorem}
+
+The second assertion includes normal Cayley matrices and class functions distinguishing split
+classes of $S_n$. Our claims concern ordinary characters, including their reductions. The results
+leave open the analogous questions for Brauer tables and for arbitrary group-algebra multiplication.
+
+\lead{Organization}
+Section~\ref{sec:2} compares the reductions with earlier work. Section~\ref{sec:3} gives the cost
+rules. The table calculation in \sect{4} feeds a compressed Whittaker projection in \sect{5}.
+Sections~\ref{sec:6} and~\ref{sec:7} construct the full transform and prove the incidence bounds.
+Sections~\ref{sec:8}--\ref{sec:10} treat convolution, where removing a small set of possible
+products could still cost many edits per row. Section~\ref{sec:11} treats ordinary tables and
+completes the lower bounds. Section~\ref{sec:12} describes the finite checks. Appendix~\ref{sec:A}
+separates some restricted arguments from the uniform incidence proof.
+
+\section{Related work and proof dependencies}\label{sec:2}
+
+\lead{Classical group transforms}
+For $G_n$, Maslen, Rockmore and Wolff~\cite[Theorem~1.3]{MRW} obtained the bound
+$N(4^nq^{n+1}-q)/(4q-1)$. Lafferty and Rockmore~\cite{LR} studied $S_2$. Hsu and Umans~\cite{HU}
+gave fast generalized discrete Fourier transforms for groups of Lie type, and Umans~\cite{Umans}
+gave $O_\epsilon(N^{\omega/2+\epsilon})$ operations for every finite group, where $\omega$ is the
+matrix multiplication exponent. In fixed dimension our central task is to share the cost of changing
+frames over all inducing pairs. A bound on branching multiplicities controls the final change of
+multiplicity coordinates, but leaves this earlier cost open.
+
+\lead{Quantum decompositions and classical width}
+Sadhu~\cite[Theorems~1.1, 1.3 and 10.5]{Sadhu} gives a quantum Fourier transform for $\GL_n(\F_q)$, including an exact decomposition in the ideal operation model. For fixed $n$, the first three steps of \cite[\S4.3]{Sadhu}, before the class-state embedding, also yield a classical reduction of the ordinary $\GL_n$ table to abelian transforms of linear total width. We explain this implication in \sect{4}. The ideal identity for the full group must be distinguished from the approximation guarantee for the compiled quantum circuit. Neither the number of ideal operations nor the number of quantum gates counts the scalar coordinates processed by all classical intermediate maps. We give that accounting for the full transform. We prove lower bounds under arbitrary invertible changes of representation bases, treat $\GL_n,\SL_n,\PGL_n,\PSL_n$ in a common framework, and extend the ordinary-table lower bound to split simple groups of fixed root datum and their rational central quotients.
+
+For $n=2$ one can already deduce a classical nonuniform $O(N\log N)$ algorithm for $G_2$ from the
+exact maps in Bruinsma, Posta, Stokvis, Grinko and Ozols~\cite[\S6]{BPSGO}. We give the accounting
+because quantum circuit size alone does not imply this estimate. Equations (113), (131) and Figure~7
+of that work reduce the Borel and smaller steps to reindexing, phases, bounded rotations, and
+additive and cyclic transforms. The growing coupling $A_\gamma$ has order $q$. Equations
+(136)--(143) and Theorem~6.26, equation (151), give a diagonal, an inverse cyclic transform fixing
+the extra symbol, branching with at most two outputs per input, transforms of lengths $q-1$ and
+$q+1$, pairwise folding and an exceptional correction. The correction differs from the identity by
+rank at most four, since $\alpha^2=\gamma$ singles out at most two planes. Precomputed vectors
+implement it in $O(q)$ operations. Summing each order-$q$ call with its identity multiplicity over
+the bounded number of stages gives the stated bound in either direction. The construction in
+\sects{5}{7} addresses the simultaneous changes for every fixed $n$, in particular $n\ge3$.
+
+\lead{Circuit inputs}
+Theorem~\ref{thm:width}, its elementary FFT consequence and Theorem~\ref{thm:nr} are independent of
+the circuit preprints \cite{O,G}. The following distinctions specify which results of those papers
+enter the sharper estimates.
+\begin{itemize}
+\item We use \cite[Theorem~1.1]{O} for every sharpened upper bound, the center and adapted-basis
+tests of \sect{7.4}, and every ordinary-table lower bound. The lower bound for a batch in that
+theorem permits sharing gates between blocks.
+\item For unrestricted representation bases on $S_n,\PGL_n(F)$ and $\PSL_n(F)$ we reduce to
+Theorem~\ref{thm:inc}. Its lower bound uses \cite[\S2.1 and Lemma~2.1]{G} and \cite[\S2 and
+Lemma~3.3]{O}. The rectangle method of \cite{O} tests a copied abelian transform.
+Gladden~\cite[\S3]{G} treats one transform controlled by another. In our incidence tensor the
+control is a sum of two frequencies invisible at a single corner. Three scalar coordinates recover
+it, and completing the zero-frequency block permits a common complementary relation in every
+direction.
+\item Appendix~\ref{sec:A} gives restricted alternatives using the rank-error and rectangle theorems
+of \cite{O}, or the dense-error circuit bound of \cite[Theorem~A]{G}. These alternatives are
+independent of the proof of the uniform assertion in \sects{7.6}{7.7}.
+\end{itemize}
+
+\lead{Rigidity and representation theory}
+Dvir and Liu~\cite[\S\S4, 6--9]{DvL} prove non-rigidity for abelian groups. Their Conjecture~9.1
+asks about random Boolean weights on $\SL_2(\F_p)$, which need not have the conjugation symmetries
+in Theorem~\ref{thm:nr}. Related results concern Hadamard matrices~\cite{AW}, Kronecker
+products~\cite{Kivva} and groups with an abelian normal subgroup of polylogarithmic
+index~\cite[Theorem~2.8]{Yang}. For $G_n$, the index of any abelian subgroup bounds every
+irreducible degree by Frobenius reciprocity, hence is at least the Steinberg degree $q^{b_n}$.
+
+We use Green's character formula~\cite{Green}, its symmetric-function
+interpretation~\cite[Ch.~IV]{Mac} and the conventions in \cite{Z1,Z2}. The projected algebra is
+related to Curtis homomorphisms~\cite{Qu}. The left and right parabolic operations in \sect{5.1}
+have a common Levi factor, as in the theory of algebraic zip data~\cite{PWZ}. The general-position
+blocks of \sect{11.1} also occur in work of Nam and Pusk\'as~\cite{NP} on zeros of character tables.
+Our table lower bound uses only the split principal series and an interpolation argument.
+
+\section{Linear circuits and non-rigidity of abelian layers}\label{sec:3}
+
+The algorithms will use two kinds of exact layers. A third kind is useful when only non-rigidity is
+at issue. Call a matrix of scale $B=q^{O_n(1)}$ \emph{admissible} if it is a bounded sum of bounded
+products of rectangular layers of dimensions $O_n(B)$ of the following kinds, allowing direct sums
+of total width $O_n(B)$ within a layer.
+
+\begin{enumerate}
+\item Matrices with $O_n(B)$ entries in their support in total, including coordinate copies and
+sums, permutations, diagonals and restrictions.
+\item Complex abelian transforms on bounded products of cyclic groups, or additive groups $F^r$ of
+bounded dimension. Subspaces and quotients over $F$ are allowed. In a finite field use cyclic
+transforms only when the roots belong to the working field.
+\item For rigidity purposes only, abelian sum or difference kernels on bounded products of cyclic
+groups, optionally times $(F,+)$ in cross characteristic. We also allow a term charged directly to
+rank $O_n(B/q)$.
+\end{enumerate}
+
+Bounds on the number of layers and factors depend only on the fixed dimensions. A sum kernel on an
+abelian group has entries $a(x+y)$ for an arbitrary weight $a$. Inverting the second index gives a
+difference kernel. When we sum over calls of different sizes, we charge each call its actual width
+before restricting the outputs. Each layer of type 1 or 2 costs $O_n(B\log(2q))$ complex linear
+operations. For arbitrary cyclic length $h$ use $ij=\binom{i+j}2-\binom i2-\binom j2$ and padded
+power-of-two convolution. For $F$ use dual prime-field bases and one prime transform per coordinate,
+costing $O(qe\log p)=O(q\log q)$. Adjoints have the same bounds.
+
+\begin{costlemma}
+In the uses below, with $B$ polynomial in $q$, the rank cost of replacing the layers by matrices of
+degree $q^{o(1)}$ is $O_n(B\exp(-Q^{.62}))$. This suffices for \NR{} at scale $B\asymp
+M=q^{\Theta_n(1)}$.
+\end{costlemma}
+
+To see how the rank bounds combine, begin with a sparse layer. Delete the rows and columns of
+support $>\exp(Q^{.63})$ in a layer of type 1. The number deleted is at most twice total support
+divided by that threshold. In a product use the product of the sparse parts. Telescoping bounds the
+error rank by the sum of the error ranks and the degree by the product of degrees. For sums add the
+two bounds separately. For direct sums add ranks and take maximum degree. Transposes preserve the
+bounds. To descend an approximation of a ground-field matrix from a degree-$h$ extension, apply a
+ground-linear functional taking 1 to 1 entrywise. Support cannot increase and rank cost increases at
+most $h$-fold by expanding one side of each outer product in a basis.
+
+\begin{cyclicestimate}
+For a cyclic sum kernel of order $m$ over $\C$ or a finite field, uniformly in the field, rank cost
+$m\exp(-(\log m)^{.69})$ and degree $m^{o(1)}$ suffice for sufficiently large $m$. This includes
+ordinary Hankel and Toeplitz restrictions by padding, and cyclic Fourier matrices by the binomial
+identity.
+\end{cyclicestimate}
+
+The proof pads the kernel to a product of small primes for which the local transforms admit
+simultaneous elimination. We first estimate the support left by one elimination step. For this
+purpose, take a tensor of $l\le X$ matrices on alphabets of size $\le X$. In each alphabet take
+disjoint blocks which are identities except possibly in one marked column, with marked fraction at
+most $2/D$. Leave all other letters fixed. In a uniform string the mark count has variance at most
+$2l/D$. Keep rows and columns within $t=l/(D\log^3 X)$ of its mean. Bernstein's inequality gives
+relative rank cost $\le4\exp(-c l/(D\log^6 X))$. Every off-diagonal change removes one mark, hence
+at most $2t$ letters change. Both degrees are at most $\sum_{j\le2t}\binom lj X^j$. The logarithm of
+this bound is $O(t\log X)$ and vanishes if $2t<1$. This also works for transposes. An invertible
+$d\times d$ matrix is a product of $O(d)$ one-column and monomial layers by pivoting and clearing
+each column by row operations. Inverses of invertible one-column layers have the same form.
+
+Put $X=\lceil(\log m)^{1.01}\rceil$. By the smooth-prime estimates of Dvir and Liu~\cite[Theorem~4.2
+and Lemma~4.5]{DvL}, based on Baker--Harman, there are $\gg X/(\log X)^C$ primes $P$ between
+$X/(\log X)^C$ and $X$ with every prime power dividing $P-1$ at most $X^{.30}$, for an absolute $C$.
+In characteristic $\ell>0$ exclude $P=\ell$ and those with $\ell$-part of $P-1$ exceeding $(\log
+X)^{C+3}$. The latter exclusion costs at most $1+X/(\log X)^{C+3}$ integers by a single divisibility
+test. Multiply distinct remaining primes until $m'\ge2m$. Then $m'\le2mX$ and $l=\Theta(\log m/\log
+X)$ primes suffice. Pad the desired ordinary sum data on $0,\ldots,2m-2$ to a cyclic kernel of order
+$m'$.
+
+By the Chinese remainder theorem (CRT) its diagonalizing transform is, up to permutations, a tensor
+of prime transforms. Each prime transform is $J(1\oplus B_P)J^{\mathsf T}$ where $J$ is identity
+with all-ones first column and $B_P(u,v)=\zeta_P^{uv}-1$ on the units. Trim the two $J$ layers with
+$D=1$. In generator order $B_P$ is cyclic. Split its indices by the CRT into the $\ell$-part
+(trivial in characteristic zero) and the remaining prime powers. Fourier expansion on the latter
+gives a transform, a middle factor preserving good frequencies and mixing only the $\ell$-part, and
+a transposed transform. All keep the singleton zero separate. The tensor middle has degree at most
+$(\log X)^{(C+3)l}$.
+
+Call the prime-power factors coprime to the coefficient characteristic good, including every factor
+in characteristic zero. Order these local factors in $O(\log X)$ slots. For each slot group the
+factor sizes in dyadic ranges $D\le d<2D$. Apply $O(D)$ simultaneous pivot layers in a range, using
+identity on inactive coordinates. The marked fraction is at most $1/D$ in each alphabet. For
+$O(\log^2 X)$ slot-range pairs, the total logarithm of the degree after trimming is $O(l)$, since
+each pair costs $O(Dt\log X)$. Including the middle gives $O(l\log\log X)=o(\log m)$. The relative
+rank cost for the two sides of the padded kernel together is
+\[
+ X^{O(1)}\exp\!\left(-\Omega\!\left(\frac{l}{X^{.30}\log^6 X}\right)\right).
+\]
+The exponent in the saving is $(\log m)^{.697-o(1)}$. Over a finite field of cardinality $b$, the
+orders of $b$ modulo the chosen $P$ divide $P-1$, hence divide $\lfloor X^{.30}\rfloor!$. The orders
+modulo good prime powers also divide this factorial. Its log is $O(X^{.30}\log X)$, absorbed along
+with padding in the claimed bound after descent. This proves the cyclic estimate.
+
+\lead{Packing and additive factors}
+For the cost lemma, keep any block of size $\le\exp(Q/\log Q)$ exactly. Otherwise a bounded number
+of cyclic coordinates of sizes $m_i$ pack into one cyclic kernel of size $O_n(\prod m_i)$ using
+radices $2m_i$ and prescribing each digit sum modulo $m_i$. The relative cost is $\le\exp(-Q^{.64})$
+for large $q$. For the additive coordinate, when $\log p\ge Q^{.4}$ pack $e$ further digits of radix
+$2p$ at log overhead $O(Q^{.6})$, absorbed by the cyclic estimate. For an additive DFT in this range
+use the same packing on the integer digit sums in the binomial identity in dual bases.
+
+When $\log p<Q^{.4}$ in cross characteristic, adjoin $p$th roots at degree at most $p$ if needed.
+For $p\le Q^{.2}$ use $O(p)$ simultaneous pivot layers on $e$ digits with cutoff $e/(p\log^3 Q)$.
+The logarithm of the degree is $O(e/\log^2 Q)$ and relative rank cost $O(p)\exp(-\Omega(e/(p\log^6
+Q)))$. For $p>Q^{.2}$ write each prime transform as sparse plus low rank by the cyclic estimate. In
+the tensor expansion retain terms with at most $\eta e$ low-rank factors, $\eta=(\log p)^{-.25}$.
+Their combined degree is at most $2^e p^{o(e)+\eta e}=q^{o(1)}$. Discarded relative rank is at most
+$2^e\exp(-\eta e(\log p)^{.69})\le\exp(-\Omega(Q/(\log p)^{.56}))$.
+Use two additive transforms with cyclic kernels between them, one per frequency. Both estimates and
+the cyclic bound absorb the descent cost. In fact $Q/(\log p)^{.56}>Q^{.776}$ in the intermediate
+range, and for $p\le Q^{.2}$ we have $e/p\gg Q^{.8}/\log Q$. The slack in both exponents absorbs the
+logarithmic factors. This proves the cost lemma.
+
+\lead{A cyclic model for incidence}
+Incidence between points of $F^m$ and affine hyperplanes with one normal per projective direction is
+a restriction of projective point-hyperplane incidence. Label projective points by
+$\F_{q^{m+1}}^\times/F^\times$ and hyperplanes by the forms $v\mapsto \lambda(zv)$ up to scale for
+any nonzero $F$-linear form $\lambda$. Nondegeneracy follows by invertibility of multiplication.
+Incidence depends only on the product of two cyclic labels. Its order before restriction is
+$1+q+\cdots+q^m$. Thus the cyclic estimate applies also when the group order vanishes in the
+coefficient field.
+
+\section{The type A character table in torus coordinates}\label{sec:4}
+\lead{From the character transform to the class table}
+At the end of step 3 of Sadhu's character transform~\cite[\S4.3]{Sadhu}, the coefficient of class
+$C$ for label $\pi$ is $\sqrt{|C|/|G_n|}\,\chi_\pi(g_C)$, up to the conjugation convention. The last
+step expands a class label into a uniform class state and can be omitted here. To see the classical
+cost, fix a multiset of mode degrees $D$ with multiplicities $m_D$, so $\sum_D Dm_D=n$. At fixed $n$
+the local partition transforms have bounded size. Expanding the symmetric tensors into ordered
+tensors costs a bounded multiplicity, and each degree-$D$ one-particle map comes from a cyclic
+transform on $\F_{q^D}^\times$ with Frobenius orbit sums and normalizations. The product of the
+ambient lengths is bounded by
+\[
+            \prod_D(q^D-1)^{m_D}\le q^n .
+\]
+Acting on one index at a time and summing over the bounded list of degree patterns gives total width
+$O_n(q^n)$. Diagonal scalings, permutations and transposition recover either orientation. Our torus
+coordinates make the fixed-central-character saving explicit and keep integral Green coefficients
+for the reduction in \sect{8}.
+
+All representation spaces in \sects{4}{7} are complex. Fix a nontrivial additive character $\psi$ of
+$F$. For a composition of $n$ let $\delta_i$ be 1 at internal simple roots of its consecutive blocks
+and 0 between blocks. Put
+\[
+ \psi_\delta(u)=\psi\left(\sum_{i<n}\delta_i u_{i,i+1}\right),\qquad
+ e_\delta=|U_n|^{-1}\sum_{u\in U_n}\psi_\delta(u)^{-1}u .
+\]
+Write $e_*$ for the all-ones choice. These are self-adjoint idempotents. Generic means $\pi(e_*)\ne0$.
+
+We spell out the representation-theoretic inputs used below, in the conventions of
+Green~\cite{Green} and Macdonald~\cite[Ch.~IV]{Mac}, with the generic representation facts in
+\cite[\S\S2.1--2.3]{Z1}.
+
+\begin{itemize}
+\item Cuspidal labels of degree $h$ correspond to full Frobenius orbits of multiplicative characters
+of $\F_{q^h}^\times$. The character on the scalar center is their restriction to $F^\times$. An
+arbitrary irreducible is indexed by a multiset of these orbits with a partition of each
+multiplicity. The weighted total degree is $n$. Central characters multiply. Parabolic induction
+with trivial action of the radical corresponds to multiplying Schur functions for each orbit. In
+particular supports combine as multisets. Restricting to radical invariants is the adjoint
+operation. All multiplicities and the numbers of labels over a prescribed support are bounded in
+terms of $n$ alone, by the symmetric functions of degrees at most $n$. For a prescribed resulting
+label the possible pairs of input labels are likewise bounded by splitting its support. A cuspidal
+support with no repetition gives one irreducible, generic. The generic multiplicity
+$\dim\pi(e_*)V_\pi$ of each irreducible is zero or one. There is one generic character for each
+multiset of cuspidals. The full induction of the generic models of smaller factors realizes the
+model for the corresponding $\delta$ by transitivity of induction. Consequently
+$\dim\pi(e_\delta)V_\pi=O_n(1)$ for all $\delta$, by splitting the support.
+\item There are $O_n(q^h)$ labels of size $h$ and $O_n(q^{h-1})$ with prescribed scalar character
+for $h>0$. Indeed a degree-$j$ cuspidal label has $O(q^j)$ choices, or $O(q^{j-1})$ under a
+prescribed restriction, by cyclicity. With multiplicity $a$ the restriction may be prescribed up to
+at most $a$ roots. Apply this to one nonempty factor. The number of labels with repetitions is
+$O_n(q^{n-1})$. We also use $\dim\pi=O_n(q^{b_n})$. An elementary proof is given by the path
+decomposition in \sect{6}, since it has bounded endpoint multiplicities and at most $O_n(q^{b_n})$
+paths.
+\item For a partition $\lambda$ with parts $h_i$ use
+\[
+ T=T_\lambda=\prod_i\F_{q^{h_i}}^\times,\qquad
+ \partial x=\prod_i N_{q^{h_i}/q}(x_i),\qquad W_T=\prod_h(C_h\wr\mathfrak S_{m_h}),
+\]
+where $m_h$ counts parts of size $h$. The action is independent Frobenius rotation and permutation
+of equal factors. Put $\epsilon_T=(-1)^{n-\#\lambda}$. Write $\mathcal P_T(x)$ for the monic
+polynomial with roots all Frobenius conjugates, counted with the displayed lengths. A regular $x$
+has distinct roots. A regular character $\theta$ has full distinct orbits of the indicated lengths,
+using the parametrization of cyclic dual groups by exponents. These are exactly the points with
+trivial stabilizer on the two sides.
+\end{itemize}
+
+The following is the Green character formula in torus coordinates. Use a virtual character
+$R_T^\theta$ in the Deligne--Lusztig convention~\cite[Theorem~4.2]{DL}
+\begin{equation}\label{eq:4.1}
+ R_T^\theta(g)=\sum_{x\in T}H_T(g,x)\theta(x),\qquad
+ H_T(g,x)=0\quad\text{unless }\mathcal P_T(x)=\det(XI-g).
+\end{equation}
+For matching polynomials, decompose $g$ by its primary factors $P$ of degree $h$. If $\mu_P$ is the
+partition of Jordan lengths and $\nu_P$ is the partition made from the lengths $h_i/h$ for
+components of $x$ lying over $P$, the factor of $H_T$ is the ordinary Green polynomial
+$Q^{\mu_P}_{\nu_P}(q^h)$, in the convention that $Q^{(a)}_\nu=1$. Multiply these factors. In
+particular $H_T$ is integral and $W_T$-invariant in $x$, and equals 1 on a regular match.
+Equivalently, the semisimple character formula sums over conjugates of the semisimple part in $T$,
+with the Green function of the centralizer $\prod_P\GL_{|\mu_P|}(q^h)$. The centralizer count
+cancels the denominator in that formula. This explains why \eqref{eq:4.1} has no Weyl denominator.
+The standard inputs here can also be obtained by expanding the power sums in
+Zelingher~\cite[\S5]{Z2}.
+
+For regular $\theta$ the character $\epsilon_T R_T^\theta$ is irreducible, of degree
+\[
+                    |G_n|/(q^{b_n}|T|).
+\]
+Take one label per $W_T$-orbit. These give exactly the no-repetition supports. For arbitrary labels,
+expand each Schur function in power sums. A power sum of order $k$ for an orbit of length $h$ uses a
+factor $\F_{q^{kh}}^\times$ and the character pulled back by norm to degree $h$. Use the partition
+indexing in \cite[\S5, (15) and (17)]{Z2}, with sign $(-1)^{kh-1}$ per power sum. Equivalently
+transpose all Schur labels to use the one-row-trivial convention, multiplying the symmetric group
+characters by the sign character, changing the sign per part to $(-1)^{(h-1)k}$. For instance a
+degree-one orbit of multiplicity two gives $(R_{11}+R_2)/2$ for the trivial twist and
+$(R_{11}-R_2)/2$ for Steinberg. Only the constant-size conversion between labels of the same support
+will be needed.
+
+In particular the entire ordinary table, with rows irreducibles and columns classes, factors through
+the bounded list of matrices
+\[
+                  [\theta(x)]_{(\theta,x)\in\widehat T\times T}\ H_T^{\mathsf T}.
+\]
+Use one row of $H_T$ per class. For a fixed $x$ there are boundedly many possible primary
+partitions. A fixed class has at most $n!$ matches in any given $T$ by ordering its roots. A given
+torus character tuple determines the support with multiplicities via its shortest Frobenius periods,
+so the conversion on the row side is bounded as well. This is an exact calculation including every
+nonregular class. The total width is $O_n(q^n)$. The class number is $\asymp_n q^n$ by rational
+canonical form, so this is linear in the order of the table.
+
+A fixed scalar central character $\chi$ costs only $O_n(q^{n-1})$ width. In row combinations
+producing class functions with $f(zg)=\chi(z)f(g)$ use only $\theta$ with $\theta|_{F^\times}=\chi$,
+a coset of the dual of $T/F^\times$. Evaluate on scalar representatives by a quotient DFT and a
+phase. For the classes it suffices to keep determinants in a representative set for
+$F^\times/(F^\times)^n$, of size at most $n$. A norm fiber in $T$ has order $|T|/(q-1)$. Each scalar
+orbit meets one retained determinant in at most $n$ points. Extra stabilizers merely impose a zero
+value or repeated values. Transpose or take the adjoint for the other direction. All quotient groups
+here are abelian of bounded generator number. This proves the complex table calculation, including
+the restricted calculation used later.
+
+\subsection{Exact ordinary tables of the other three groups}\label{sec:4.1}
+
+Rows of the $\PGL_n$ table are the irreducible rows with trivial scalar character. Its columns are
+scalar orbits on classes. The preceding restricted calculation therefore suffices. For $S_n$ there
+is a second issue. A class can split on restriction, and so can an irreducible. Only the
+intersection of these two exceptional sets needs individual entries.
+
+Put $Z=F^\times I$, $Z_0=Z\cap S_n$, $g=|Z_0|=\gcd(n,q-1)$. The elementary restriction argument in
+\sect{7.3} shows that every $G_n$ irreducible restricts to a multiplicity-free sum of at most $g$
+irreducibles of $S_n$. The constituents form one $G_n$-orbit since otherwise an orbit sum of their
+spaces would be invariant. Every orbit occurs. For each character of $Z_0$ choose a single extension
+to $Z$. We can choose one parent per orbit with the chosen extension by inducing from $S_n Z$ as in
+\sect{7.3}. Thus the table of sums over these row orbits, on $G_n$-classes of determinant one, uses
+at most $g$ fixed-sector calculations, of total width $O_n(q^{n-1})$. Restrict the input to
+determinant one by zero padding in each calculation.
+
+We bound the exceptional set directly. A determinant-one class of $G_n$ splits into $[F^\times:\det
+C_{G_n}(x)]$ classes of $S_n$ by orbit--stabilizer. On any individual primary block $F[T]/(P^j)$ the
+invertible multiplication maps have determinants containing $(F^\times)^j$. Indeed, on each of the
+$j$ successive quotients of the $P$-adic filtration the determinant is the norm of the same residue
+unit, and the norm is onto. Consequently splitting requires a prime $l\mid(q-1)$ dividing every
+block length $j$, hence dividing $n$. This is also a consequence of the exact splitting formula in
+\cite[proof of Proposition~3.8]{FG}. The characteristic polynomial must be an $l$th power of a monic
+polynomial of degree $n/l$ with at most $l$ possible constant terms. There are boundedly many
+partition choices for each polynomial, and the splitting index is at most $g$ by the scalars. Hence
+only $O_n(q^{\lfloor n/2\rfloor-1})$ individual columns belong to nontrivial orbits.
+
+There are equally many row and column orbits. Indeed conjugation permutes both the class indicators
+and the irreducible characters, two bases of the same space of class functions on $S_n$. Its
+invariant dimension counts either set of orbits. Since $b\le 2(b-1)$ for $b\ge2$, the number of
+individual rows in nontrivial orbits is at most twice the excess of columns over column orbits. It
+too is $O_n(q^{\lfloor n/2\rfloor-1})$.
+
+Sum inputs within each column orbit, evaluate the parent rows and distribute each output equally
+among its constituents. This is exact if the row orbit is a singleton, and also if the column orbit
+is a singleton since all constituents then have the same value there. The correction on the
+remaining rectangle has only $O_n(q^{2\lfloor n/2\rfloor-2})$ entries. Its coefficients are
+precomputed. For $\PSL_n$ retain rows trivial on $Z_0$ and one class per central orbit. For each
+quotient the class description follows by lifting a conjugator.
+
+These three tables have $M\asymp_n q^{n-1}$. For $S_n$ use monic polynomials with fixed nonzero
+constant term and bounded splitting, for $\PSL_n$ divide the count by at most $g$, and for $\PGL_n$
+use the $G_n$ class count divided by at most $q-1$ for a lower bound and the retained determinant
+list for the upper bound. For any finite group the orthogonality relation
+\begin{equation}\label{eq:4.2}
+ X_G W X_G^*=I,\qquad W=\operatorname{diag}(|C|/|G|),\qquad X_G^{-1}=W X_G^*
+\end{equation}
+gives the reverse calculation. Thus all four elementary algorithms use types 1 and 2 with total
+width and total support in type 1 layers $O_n(M)$.
+
+\section{From classes to the Whittaker algebra}\label{sec:5}
+
+\begin{projection}
+For arbitrary class data $f$ on $G_n$, compute
+\begin{equation}\label{eq:5.1}
+             \mathcal B f(g)=|U_n|^{-1}\sum_{u\in U_n}\psi_*(u)^{-1}f(ug)
+\end{equation}
+on monomial representatives for $U_n\backslash G_n/U_n$. This uses only layers of types 1 and 2 of
+\sect{3} of total width $O_n(q^n)$. At a prescribed determinant the width is $O_n(q^{n-1})$. All
+character phases in the steps other than additive transforms are values of $\psi$. Normalizations
+may use powers of $q$. Only additive transforms are needed.
+\end{projection}
+
+To see why the projection needs care, in dimension three take $g$ antidiagonal with entries $a,b,c$
+from the top and $u_{12}=x,u_{23}=y,u_{13}=z$. The elementary coefficients of $ug$ are
+\[
+ s_1=cz+b,\quad s_2=bc(z-xy)-ac,\quad D=-abc,\quad
+ xy=-\frac{b^3-s_1b^2+s_2b-D}{b^2c}.
+\]
+A hyperbola sum including $xy=0$ handles polynomial data. To distinguish Jordan types as well we
+need a different reduction.
+
+\subsection{Elimination with a common change of basis}\label{sec:5.1}
+
+The averaging in \eqref{eq:5.1} would be too expensive if performed separately for each target. We
+group targets related by a simultaneous change of basis. This requires a normal form that keeps
+track of both ends of each unreduced arrow.
+
+Set $m=n-j$, $1\le j\le n-1$. Let $A_j$ consist of the elements of $U_n$ supported off the diagonal
+only in the last $j$ columns. Write $A_0=1$. On $G_n$ allow left and right multiplication by $A_j$
+independently, and conjugation by $\GL_m$ on the first $m$ indices. Each orbit has a representative
+of the following form.
+
+\begin{itemize}
+\item A block $B\in\GL_a$, $0\le a\le m$, up to similarity.
+\item On the remaining positions a monomial matrix. Every cycle meets the last $j$ positions.
+Entries in the columns of the remaining first $m$ positions can be set to 1, leaving at most $j$
+nonzero scalar parameters.
+\end{itemize}
+
+For coverage allow different orders on the last $j$ source and target positions. Temporarily allow
+independent changes on the two $m$-spaces. Block row and column elimination gives a partial matching
+of the singleton positions and a common core of dimension $m-r$. More explicitly, upper triangular
+elimination to a monomial matrix uses only the allowed independent operations (singleton scalings
+are retained as entries). Reorder the $m$-spaces independently so the $m-r$ internal arrows are the
+identity on an initial space $E$. Arrange the other $r$ basis positions $D$ so the arrows from $D$
+to singleton targets and from singleton sources to $D$ have coefficient 1. This is possible by
+independent diagonal changes. Denote the resulting monomial map by $w$. Undoing the independent
+changes modulo simultaneous conjugation leaves $\operatorname{diag}(C,I_j)w$ with $C\in\GL_m$, since
+the independent block changes normalize the two radicals.
+
+Write $w$ on $E,D$ and the old singletons as
+\[
+ w=\begin{pmatrix}I&0&0\\0&0&J\\0&K&W_0\end{pmatrix},
+ \quad L=\begin{pmatrix}H^{-1}&Y\\0&L_D\end{pmatrix},
+ \quad R=\begin{pmatrix}H&X\\0&R_D\end{pmatrix}.
+\]
+$J$ selects incoming sources and $K$ inserts outgoing targets, so $JJ^t=K^tK=I_r$ and
+$K^tW_0=W_0J^t=0$. Take $H\in\GL(E)$, arbitrary shears and unit upper triangular tails in outgoing
+order for $L_D$ and incoming order for $R_D$. A hat denotes extension by the identity on the last
+$j$ coordinates. Then
+\[
+ \widehat R w\widehat L=
+ \begin{pmatrix}I&HY&XJ\\0&0&R_DJ\\0&KL_D&W_0\end{pmatrix}=A_l w A_r.
+\]
+In $A_l,A_r$ replace the identity's top-right and bottom-right blocks respectively by
+\[
+ (HYK^t,I+K(L_D-I)K^t),\qquad (XJ,I+J^t(R_D-I)J).
+\]
+Both upper shears in this display have rows indexed by $E$. In each matrix append zero rows on $D$
+to obtain the full $m$-by-$j$ upper-right block. These are allowed outer radicals by the inherited
+orders. The two vanishing products with $W_0$ kill the extra terms, and the right shear lands in
+$E$, fixed by the left shear. Thus
+\[
+ \widehat{LCR}\,w=(\widehat L\widehat C A_l\widehat C^{-1})(\widehat C w)
+                    (A_r\widehat L^{-1}).
+\]
+The leading blocks on the two sides are inverse. We may therefore reduce $C$ recursively in
+dimension $m$ with common space $E$ and $r$ singletons. For $r=0$ use similarity. Reinsertion cuts
+every cycle through $D$ at its incoming and outgoing arrows. On each segment between old singletons,
+diagonal conjugation solved backwards sets all internal column coefficients to one.
+
+There are $O_n(q^a)$ possibilities for $B$ by rational canonical form, including the empty case.
+Prescribing the determinant fixes one terminal coefficient since $j>0$. For a given $a$ the two
+bounds, without and with prescribed determinant, are
+\begin{equation}\label{eq:5.2}
+                  O_n(q^{a+j})\quad\text{or}\quad O_n(q^{a+j-1})
+\end{equation}
+respectively. The centralizer $C(B)$ acts on $F^a$ and on its dual with $O_n(1)$ orbits. Indeed,
+write the $F[X]$-module as a direct sum of cyclic primary modules $F[X]/P^l$. Independent
+multiplication by units in each summand is already transitive on entries of fixed valuation,
+including zero separately. Use $B^{\mathsf T}$ on the dual. This proof only needs the subgroup of
+independent units.
+
+\subsection{The computation}\label{sec:5.2}
+
+Let $f_j$ be the average in \eqref{eq:5.1} over $A_j$. It is equivariant on both sides by the
+restricted character. This follows from centrality of $f$ and invariance of that character under
+conjugation within $A_j$. It is invariant under simultaneous changes of the first $m$ coordinates
+stabilizing the row $\kappa=(0,\ldots,0,1)\in(F^m)^*$, since the only term involving those
+coordinates is the last component of column $m+1$. For $f_0=f$ use all simultaneous changes.
+
+Write $v(x)=I+x e_{m+1}^{\mathsf T}$ with $x$ supported on the first $m$ places. Then
+$A_j=A_{j-1}\rtimes v(F^m)$ and
+\begin{equation}\label{eq:5.3}
+     f_j(g)=q^{-m}\sum_{x\in F^m}\psi(-\kappa x) f_{j-1}(v(x)g).
+\end{equation}
+The previous average is invariant under conjugation by $\GL_m$ since these changes fix the $(m+1)$st
+coordinate. For each representative $g_0$ of \sect{5.1} prepare the function
+$\phi(x)=f_{j-1}(v(x)g_0)$. The value of $f_j$ at $h g_0 h^{-1}$ is the transform of $\phi$ at the
+row $\kappa h$ with $h\in\GL_m$. Thus one Fourier transform serves all changes $h$ of the common
+frame. Restoring the two $A_j$ factors by phases gives every required value. When a stabilizer has
+incompatible phases, the true value vanishes by equivariance. One may fix a single decomposition
+once and for all. At $j=1$ the source lookups are in the class table. Subsequently each lookup is
+one previously stored value times a known phase.
+
+For $x=(x_B,x')$ the function $\phi$ is invariant in $x_B$ under the independent units just
+described. Its transform has the dual invariance. Take one input and output representative per such
+orbit. For an input orbit $\mathcal O$ and dual representative $\eta$ the entry is
+$\sum_{x_B\in\mathcal O}\psi(-\eta x_B)$. This sum is an integer independent of the nontrivial
+$\psi$ since each nonzero value of $\eta x_B$ occurs equally often by scalar stability, and the sum
+of a nontrivial character over the nonzero elements is $-1$. Thus the compressed calculation in this
+coordinate is a bounded matrix. The other coordinates require an ordinary $F^{m-a}$ transform with
+boundedly many copies. By \eqref{eq:5.2} the total width for fixed $a$ is
+$O_n(q^{a+j}q^{m-a})=O_n(q^n)$, saving one power at fixed determinant. Lookups have linear total
+support even if some entries are copied many times. This finishes the induction. At $j=n-1$ ordinary
+Bruhat elimination gives all requested monomials. This proves the projection lemma.\hfill\(\square\)
+
+\subsection{The corner transform}\label{sec:5.3}
+
+Write $\mathcal H=e_*\C[G_n]e_*$. For a monomial $t$ put $b_t=e_*t e_*$. Keep a double coset if the
+two characters agree on the intersection $U_n\cap tU_nt^{-1}$ under transport. Averaging shows that
+the others give zero. In the retained coset the coefficients are determined by one value and $b_t$
+has squared norm $h_t/|U_n|^2$ in the group basis, where $h_t=|U_n\cap tU_nt^{-1}|$. Thus these
+vectors are an orthogonal basis. In the open permutation $w_0$ one has $h_t=1$. All other retained
+monomials together number $O_n(q^{n-1})$, or $O_n(q^{n-2})$ per determinant, since in an increasing
+adjacent pair of images the two images must be consecutive and the two column scalars equal, by
+testing that simple root subgroup. Otherwise only the decreasing permutation remains. The
+determinant constraint costs a further power, as a product of positive powers of the remaining
+scalars with exponents at most $n$ has at most $n$ choices for one of them.
+
+For a generic $\pi$, define $J_\pi(t)=\tr\pi(e_* t)=\mathcal B(\tr\pi)(t)$. On the basis $b_t$,
+evaluation at $J_\pi(t)$ is an algebra character because $\pi(e_*)$ has rank one. The group Fourier
+isomorphism gives precisely all these scalar blocks. The matrix $[J_\pi(t)]$ is computed by
+transposing the class-to-monomial calculation composed with the transpose of the character table.
+Insert row and column scalings for orthonormal coordinates using the displayed norms and
+$\sqrt{\dim\pi/|G_n|}$. This is an exact unitary change of basis. For fixed scalar character, take
+the corresponding scalar eigenspace, equivalently folded monomial coordinates and compatible $\pi$.
+Section~\ref{sec:4} and the fixed-determinant computation give width $O_n(q^{n-1})$. No non-open
+monomial is discarded for the exact transform.
+
+\section{From the Whittaker algebra to induced models}\label{sec:6}
+
+Decompose $\mathcal M_\delta=\C[G_n]e_\delta$ from normalized coset vectors into left irreducibles
+of multiplicity $\dim\pi(e_\delta)V_\pi$. We prove by induction that both directions use boundedly
+many type 1 and 2 layers of width $O_n(q^{d_n})$, or $O_n(B_n)$ per character of $Z_n=F^\times I$,
+where
+\[
+ B_n=q^{d_n-1}\asymp |G_n|/(|U_n||Z_n|),\qquad B_0=1.
+\]
+Choose orthonormal multiplicity bases coherently in advance.
+
+\subsection{Mirabolic trees}\label{sec:6.1}
+
+Restrict to $P_j=V_j\rtimes G_{j-1}$ fixing the last row covector, with $V_j=F^{j-1}$ acting by
+last-column translation. Its zero weight is a $G_{j-1}$ module. Nonzero weights form one orbit with
+stabilizer $P_{j-1}$ at $\kappa$. Fix one transporter per row. The action on transported bases
+permutes weights with a phase and a stabilizer action. Invariant subspaces on this branch correspond
+exactly to stabilizer submodules at $\kappa$ by weight decomposition and transport, proving the
+little-group rule with multiplicities. Take $P_1=1$, and use the trivial group $G_0$ at the empty
+endpoint, with $d_0=b_0=0$.
+
+Continue at every zero through smaller-group isotypic bases. Each frequency path is standardized by
+one product of embedded transporters since later steps stabilize earlier rows. Its projection in
+standard position is $e_\delta$, by the unique ordered column factorization of $U_n$ and
+multiplication of phases. There are $\prod_{i=1}^{n-1}q^i=q^{b_n}$ paths, since each column of
+length $i$ contributes its $q^i$ additive frequencies. Each endpoint $\pi(e_\delta)V_\pi$ has
+bounded dimension (\sect{4}), proving $\dim\pi=O_n(q^{b_n})$.
+
+On a monomial module split coordinate lines into $V_j$-orbits, extend a base line's stabilizer
+character to $V_j$ and rephase. The action becomes translation on the quotient times a character. We
+check that the stabilizers are $F$-linear for our projected coset lines, possibly modulo scalars.
+
+Let $A$ be the processed left group, consisting of the last columns already treated, and $V=V_j$ the
+next one. For a coordinate $g$ the stabilizer in $V$ is the projection to $V$ of
+\[
+                 (A\rtimes V)\cap g U_n g^{-1}.
+\]
+A scalar here is 1 by eigenvalues. Both groups are identity plus $F$-linear spaces, and column
+projection is linear in the increment. Discard incompatible cosets. The next group normalizes the
+previous one and preserves its standardized character. Hence compatible projected lines remain
+monomial and transport costs only permutations and phases.
+
+A path with nonzero choices down through $V_{m+2}$ and zero at $V_{m+1}$ has last block size
+$r=n-m$. Its standard projection is averaging over the radical
+\[
+       R_{m,r}=\left\{\begin{pmatrix}I_m&Y\\0&I_r\end{pmatrix}\right\}
+\]
+and projecting onto the generic $U_r$ character inside the last block. Indeed the last $r$ columns
+have exactly these entries and simple-root phases. At this point one has a $G_m$ module. The number
+of actual frequency prefixes of this type is
+\begin{equation}\label{eq:6.1}
+            p_{n,m}=\prod_{i=m+1}^{n-1}(q^i-1)\le q^{b_n-b_{m+1}}.
+\end{equation}
+For $m=0$ the terminal space is the generic projection with no zero step needed. For a fixed $G_m$
+irreducible representation $\sigma$, the multiplicity at such a prefix in a given $\pi$ is bounded,
+since it is the sum over generic $\tau$ of size $r$ of the induction multiplicities for
+$(\sigma,\tau)$ in $\pi$, with only boundedly many support splittings. Across all $\pi$ of
+prescribed central character this multiplicity is $O_n(q^{r-1})$, by the prescribed central
+character count for $\tau$ in \sect{4}. This pays for simultaneous frame changes.
+
+\subsection{The generic model}\label{sec:6.2}
+
+First compute $\mathcal M_*=\C[G_n]e_*$. Along the left tree the all-nonzero endpoint is the corner
+in \sect{5.3}. At a first zero with $m>0$, its standardized module before applying the last $U_r$
+projection is, as a $G_m\times G_r$ module,
+\begin{equation}\label{eq:6.2}
+             \C[G_n]^{R_{m,r}\text{ on the left}}e_*
+                      \ \simeq\ \mathcal M_{*,m}\otimes\mathcal M_{*,r}.
+\end{equation}
+For left block-parabolic and right $U_n$ double cosets, Bruhat gives the subset $I$ of input columns
+sent into the first block, absorbing diagonals on the left. If $i\in I,i+1\notin I$, the
+corresponding simple root lands in the radical, killing the right generic phase under averaging.
+Only the order-preserving block swap $w$ with the last $m$ columns first survives. The conjugate
+$wU_nw^{-1}$ has lower off-diagonal block, so meets the upper block parabolic in $U_m\times U_r$.
+Thus $\operatorname{diag}(h,k)w$ has independent coset relations and phases on both factors. This
+proves \eqref{eq:6.2} by relabelling normalized lines. Further left $U_r$ projection turns the
+second factor into its corner, with the same cosets as projecting by the last $r$ columns at once.
+
+Use the smaller generic model transform on size $m$ and the corner on size $r$. For central
+character $\chi$ a cyclic transform on the relative scalar coordinate separates the $q-1$ pairs
+$\alpha\beta=\chi$ on the two factors. Scalar multiplication acts freely on monomial double cosets
+by uniqueness of pivot entries. The width at this prefix is at most
+\[
+            O_n(q B_m q^{r-1})=O_n(q^{d_m+r-1}).
+\]
+For $m=0$ the corner alone costs $O_n(q^{n-1})$. Multiplication by \eqref{eq:6.1} gives $O_n(B_n)$
+in either case. Throughout, transform a tensor product by acting along one index at a time.
+
+Each generic $\pi$ occurs once in $\mathcal M_*$. By \eqref{eq:6.2} each generic pair
+$\sigma\otimes\tau$ occurs once in $\mathcal M_*^{R_{m,r}}$, hence in a unique such parent. The
+identifications there differ by a scalar. After projection on the last block, the $\sigma$ basis and
+label $\tau$ remain. Matching the tree requires only bounded mixing per $\sigma$ within each parent
+(\sect{6.1}).
+
+\subsection{Why frame changes must be batched}\label{sec:6.3}
+
+A family is a direct sum in separately labelled coordinates, with width the sum of dimensions
+including repetitions. We may pad with zeros and restrict outputs. This lets us apply frame changes
+simultaneously in the induced models.
+
+Given the smaller model transforms, apply any \emph{one} $g\in G_s$, $s<n$, simultaneously to all
+irreducible representations of a scalar sector in width $O_s(B_s)$. Each occurs in some model by a
+nonempty path. Insert it once, invert the bounded list of model transforms, act monomially by $g$ on
+coset lines, then transform back. Different external copies may use different $g$, but within a copy
+$g$ must be common to the family.
+
+For $P_s$ use a family $\mathcal D_s$ containing, for every $0\le k<s$ and every irreducible representation of $G_k$,
+$q^{s-k-1}$ copies of the $P_s$ type that first stops at $k$ with this representation. Its total width is
+$O_s(B_s)$ by summing the following bound for each $k$
+\[
+           q^{s-k-1} q^{b_s-b_{k+1}} O_s(q^{d_k})
+           =O_s(q^{d_s-k-1}).
+\]
+Constant multiples accommodate the fixed-sector restrictions by \sect{6.1}, by regrouping in tree
+bases. A $P_s$ action permutes frequencies up to phases. By the transporter rule its endpoint
+element depends only on the path and acting element. Split all $G_k$ labels by scalar character and
+apply the simultaneous actions within the same width. At zero $\mathcal D_s$ supplies one
+unrestricted $G_{s-1}$ family. At each nonzero frequency it gives $q$ copies of $\mathcal D_{s-1}$
+by comparing the exponents $s-k-1$ and $s-k-2$.
+
+\section{Parabolic induction and the full Fourier transform}\label{sec:7}
+
+We now give the induction algorithm. Its recursion is simultaneous with the one for the models
+$\mathcal M_\delta$. Both use only smaller dimensions until the final change of multiplicity basis.
+At size $s=a+c$ with $a,c\ge1$ the ambient realization of a parabolic induction has one fiber over
+each $a$-space $L\subset F^s$. Its coordinates are representations of $\GL(L)$ and $\GL(F^s/L)$ in
+chosen frames. The radical acts trivially on the fiber. The algorithm changes the whole induction to
+irreducible bases, for all pairs of input labels in given scalar sectors $\alpha,\beta$. Its width
+budget is
+\begin{equation}\label{eq:7.1}
+                   O_s(q^{ac} B_a B_c).
+\end{equation}
+The bound charges the whole family. The cost for one high-dimensional inducing pair can exceed the
+dimension of that pair.
+
+\subsection{Decomposing the restricted induced representation}\label{sec:7.1}
+
+Write $E=W\oplus F e_s$, $\ell=e_s^{\mathsf T}$, so $W=\ker\ell$. Restrict to $P_s$ fixing $\ell$.
+There are two orbit problems.
+
+\begin{itemize}
+\item If $L\subset W$, the fibers have groups $G_a$ on $L$ and $P_c$ on $E/L$, with the latter
+fixing the induced covector.
+\item If $L\not\subset W$, the groups are $P_a$ on $L$ fixing $\ell|_L$ and $G_c$ on $E/L$.
+\end{itemize}
+
+Use all fixed-sector $G$ labels and the $\mathcal D$ bounds on the $P$ factors. We prove recursively
+that each orbit module can be decomposed in standard $P_s$ bases, within its number of points times
+the two family budgets. The output may have arbitrarily many labelled copies of a $P_s$ type. There
+is no need to mix these copies. A change to convenient frames on either factor is an action from
+\sect{6.3} with the acting matrix fixed by the subspace and old and new frames. In the initial
+restriction choose adapted frames using the two smaller $G$ families before regrouping as $P$
+families. For dimension 0 use the trivial group and width 1. Single-point problems with $L=0$ or $E$
+just use the supplied $P_s$ basis.
+
+In the first orbit, $V_s=W$ fixes each $L$ and acts through translations of $W/L$ on the second
+factor. Its basis already splits by the characters $\lambda$ of $W$ vanishing on $L$. The zero
+weight gives the ordinary induction in $W$ of sizes $a,c-1$, since the zero part on the second
+factor is a $G_{c-1}$ representation. For $\lambda\ne0$, use $\lambda$ as the new distinguished
+covector of $W$. The spaces satisfy $L\subset\ker\lambda$ and the fibers use $G_a$ and $P_{c-1}$,
+the latter on $W/L$ with the indicated covector. This is the first orbit problem one dimension
+lower. To check the action take frames in $L,W/L$ and the last vector $e_s$. A matrix in $G(W)$
+sends $e_s$ to itself, so after stabilizing the weight its action on the quotient translation
+representation is precisely the little-group action on the weight space. Reframing to the chosen
+weight representative may be done by the canonical transporter in the tree followed by a $P_{c-1}$
+action. The case $c=1$ has no nonzero branch.
+
+In the second orbit put $A=L\cap W$, $\dim A=a-1$. Then
+\[
+                 L=A+F(e_s+y),\qquad y\in W/A .
+\]
+Use fixed linear sections for $y$, a basis of $A$, last vector $e_s+y$, and a frame of $W/A$ for the
+quotient. Translation $x\in W$ sends $y$ to $y'=y+x\bmod A$ and acts on the first factor by
+translation through $y+x-y'\in A$. The quotient action is identity. For each internal frequency
+$\eta$ on $A$ perform a Fourier transform on $W/A$ with extensions $\lambda|_A=\eta$. Explicitly the
+weight vector has coefficients $\psi(-\lambda y)$ on the representatives. Translation multiplies it
+by $\psi(\lambda x)$ since
+\[
+         -\lambda y+\eta(y+x-y')=\lambda x-\lambda y'.
+\]
+For $h\in G(W)$ stabilizing $\lambda$, the analogous phase is $\eta'(hy-y')$, with
+$\eta'=\lambda|_{hA}$. It cancels the section change by the same identity. Thus only the induced
+action on $A$ and $W/A$ remains.
+
+\begin{itemize}
+\item At $\lambda=0$ this gives ordinary induction of sizes $a-1,c$ in $W$.
+\item At $\lambda\ne0$ with $A\subset\ker\lambda$, the first label is a $G_{a-1}$ label. Restrict
+the $G_c$ family on $W/A$ to the mirabolic fixing the induced $\lambda$. This gives the first orbit
+problem in $W$.
+\item At $\lambda|_A\ne0$ the first factor is a little-group $P_{a-1}$ label and the second remains
+a $G_c$ label. This gives the second orbit problem in $W$.
+\end{itemize}
+
+Transport nonzero $\lambda$ to the standard row in $W$. The frame changes depend only on subspace,
+frequency and frames. After the canonical internal transporters, the remaining actions fix the
+standardized covectors, with ordinary general linear actions at zero.
+
+\lead{Counting both orbits}
+Let $C_q(j,k)$ count $k$-spaces in $F^j$, zero outside range. The two counts above give
+\[
+ C_q(s,a)=C_q(s-1,a)+q^c C_q(s-1,a-1).
+\]
+The first term is $\asymp_s q^{a(c-1)}$, the second $\asymp_s q^{ac}$. In the first orbit count
+$(L,\lambda)$ with $0\ne\lambda\in W^*$ and $L\subset\ker\lambda$ in both orders to get
+\[
+ (q^{s-1}-1)C_q(s-2,a)=C_q(s-1,a)(q^{c-1}-1).
+\]
+Thus the nonzero calls use exactly the available frequencies, also when $c=1$. The zero part of
+$\mathcal D_j$ is one unrestricted family, and each nonzero part has $q$ copies of $\mathcal
+D_{j-1}$. For $j\ge2$ the budgets satisfy
+\[
+ q^{d_{j-1}}+(q^{j-1}-1)qB_{j-1}=B_j.
+\]
+At $j=1$ only the trivial endpoint occurs. Use $j=c$ per first-orbit point. In the second orbit use
+$j=a$ per $A$ and multiply by $q^c$ for the extensions of each $\eta$, precisely replacing the $q^c$
+choices of $y$. The Fourier step has this same width. Restriction from a fixed sector to a padded
+$\mathcal D$ costs a constant factor. At zero split unrestricted labels by scalar character, at
+total cost $O(q^{d_j})$ for a size-$j$ family. Dimension zero has just one sector.
+
+For each fixed frequency and geometric orbit the padded label sets are uniform over the remaining
+subspaces. Use the same tree identifications throughout, keeping each copy index attached to its
+original inducing pair and branching multiplicity. Frame actions on a tensor factor repeat along the
+other factor's coordinates, already charged in the product budget. This proves the recursive bound.
+
+\subsection{From the mirabolic subgroup to the general linear group}\label{sec:7.2}
+
+Undo padding and compare the two $P_s$ decompositions within each \emph{fixed inducing pair}. Its
+induction has boundedly many constituents of bounded multiplicity (\sect{4}), each restricting with
+bounded multiplicity per $P_s$ type (\sect{6.1}). Schur's lemma leaves a bounded unitary per
+multiplicity space tensored with identity on the type. Precompute these by solving finite
+intertwining systems. No unitary mixes the union of pairs. This proves \eqref{eq:7.1} using only
+smaller ordinary inductions.
+
+For any remaining model $\mathcal M_\delta$ split at one zero into sizes $a,c$. By transitivity of
+induction it is the parabolic induction of the two smaller models. The initial coordinates are
+subspace and coset coordinates up to phases. In a fixed central sector use the relative scalar
+transform and the $q-1$ pairs $\alpha\beta=\chi$. Apply the smaller model transforms on each fiber,
+then \eqref{eq:7.1} for the resulting labelled pairs. Multiplicities in each smaller model are
+bounded. The width is
+\[
+                      O_n(q^{ac} q B_a B_c)=O_n(B_n).
+\]
+Any final multiplicity conversions per irreducible are bounded by \sect{4}. This finishes the model
+induction, starting at dimension one with the cyclic transform, or one coordinate per scalar
+character. In the induction order, first assume all smaller models and inductions, compute the
+generic model, prove \eqref{eq:7.1} using only smaller actions and inductions, then finish the other
+models. Each recursion decreases a dimension or terminates in a bounded conversion. At fixed $n$ it
+has bounded layer depth after grouping independent calls into direct sums.
+
+\subsection{The regular representation and its scalar sectors}\label{sec:7.3}
+
+Apply the left tree to the regular representation. After transport a path gives the right module
+$e_\delta\C[G_n]$ in normalized coset coordinates. We need its rows in the very same bases used on
+the left. To see precisely how the left algorithm supplies them, write $P_{\rm inv}e_g=e_{g^{-1}}$
+in the group basis and let a bar over a linear map mean entrywise conjugation of its
+\emph{coefficients}. Inversion reverses products. Thus
+\[
+ P_{\rm inv}(e_\delta g)=g^{-1}\overline{e_\delta},\qquad
+ P_{\rm inv}\bigl(e_\delta\C[G_n]\bigr)=\C[G_n]\overline{e_\delta}.
+\]
+Put $m_{\pi,\delta}=\dim\pi(e_\delta)V_\pi$ and choose an isometry
+$W_{\pi,\delta}:\C^{m_{\pi,\delta}}\to V_\pi$ with range $\pi(e_\delta)V_\pi$. Write $U_\pi$ for the
+$\pi$ block of $U_{G_n}$. In group coordinates the left model has block
+$T_{\pi,\delta}b=U_\pi(b)W_{\pi,\delta}$ on $\C[G_n]e_\delta$. The inverted coset vectors are the
+conjugates of the left coset vectors, with the same normalization. For $a\in e_\delta\C[G_n]$,
+unitarity gives
+\[
+\begin{aligned}
+ \bigl(\overline{T_{\pi,\delta}}\,P_{\rm inv}a\bigr)^{\mathsf T}
+ &=\left(\sqrt{\frac{\dim\pi}{|G_n|}}\sum_g
+       a_g\,\overline{\pi(g^{-1})}\,\overline{W_{\pi,\delta}}\right)^{\mathsf T}\\
+ &= W_{\pi,\delta}^*\,U_\pi(a).
+\end{aligned}
+\]
+Here the conjugated circuit acts on the conjugate domain. Its inputs are still the original complex
+coefficients $a_g$. The same identity holds on folded scalar coordinates since inversion takes the
+central projector for $\chi$ to its coefficient conjugate. The final transpose permutes output
+indices. This construction works for a self-dual representation without choosing an isomorphism to
+its dual or applying a dense change of basis. Any remaining change of multiplicity basis acts on the
+$m_{\pi,\delta}=O_n(1)$ rows of $W_{\pi,\delta}^*U_\pi(a)$ for each right coordinate. Undoing the
+path labels then recovers every row in the chosen tree basis.
+
+There are precisely $q^{b_n}$ paths counting frequency choices, each of width $O(q^{d_n})$, giving
+$O(q^{n^2})=O_n(|G_n|)$. At fixed scalar character the same tree on central orbit lines gives width
+$O(q^{n^2-1})$. No scalar enlargement of a full group array is needed. The trivial sector gives
+$\PGL_n$. Taking adjoints gives the inverse for the unitary transforms.
+
+For $S_n$, let $Z=Z_n$ and $Z_0=Z\cap S_n$, of size $\gcd(n,q-1)$. Split the input by its $Z_0$
+character, extend that character to $Z$ and use the corresponding scalar sector of $G_n$. Concretely
+in the group algebra multiply the input by $|Z|^{-1}\sum_{z\in Z}\chi(z)^{-1}z$. In scalar orbit
+coordinates this requires just a sum over $Z_0$ per occupied orbit and a scaling. The resulting
+transform gives $\sum_{g\in S_n}a_g\pi(g)$ in every $\pi$ with this central character, up to the
+known Fourier normalization. Every $S_n$ irreducible representation occurs by reciprocity after
+extending its action to $S_n Z$ by the chosen scalar action and inducing.
+
+For an irreducible $\pi$ of $G_n$, $\operatorname{End}_{S_n}(\pi)$ decomposes under conjugation into
+the determinant self-twists, with one-dimensional spaces by Schur's lemma. These twists are a cyclic
+group, of order $h\le |Z_0|$ by evaluating at scalars. Choose a unitary intertwiner for a generator
+and rescale its $h$th power to identity. Its powers span the commutant, hence the restriction is
+multiplicity free with $h$ inequivalent eigenspaces. The intertwiner commutes with each standardized
+unipotent projection, and with every transported path projector since every group element in the
+support of such a projector is conjugate to a unipotent element and has determinant one. It
+therefore diagonalizes within bounded-dimensional leaf spaces. Use these eigenspace bases, keep one
+copy of each required block, and rescale the Fourier normalization. The same argument with trivial
+$Z_0$ action gives $\PSL_n$. Taking a single representative per central orbit or lifting a quotient
+here costs a bounded factor. Together with \sect{4} this proves Theorem~\ref{thm:width}.
+Section~\ref{sec:3} also gives \NR\ for the four full transforms and their adjoints, as required in
+Theorem~\ref{thm:nr}(1).
+
+\subsection{Abelian bounds, transposition and central tests}\label{sec:7.4}
+
+\lead{External input and conventions}
+The abelian theorem~\cite[Theorem~1.1]{O} applies to $J\ge1$ finite abelian groups of a common order
+$h\ge2$ invertible in the field, with a primitive root of each group exponent. In either direction
+per block, even with gates shared across the entire direct sum, its complexity lies between
+\[
+ cJh\sqrt{\log_2 h}\quad\text{and}\quad C_\epsilon Jh(1+\log_2 h)^{1/2+\epsilon}.
+\]
+The forward entries are $\chi(x)$ and the inverse uses $\chi(-x)/h$. A gate forms $au+bv$ from
+available wires. Reuse and readout of zero or a scaled wire are free. A gate costs at most three
+elementary operations and readout at most one per output. Conversely either elementary operation
+fits a gate.
+
+\lead{Upper bound}
+Use $J=1$ on each entire abelian block. For \sects{4}{5} these have orders
+$|T|=\prod_i(q^{h_i}-1)\le q^s$ at size $s$, $|T|/(q-1)$ in a scalar sector, or $q^{m-a}$ in
+\eqref{eq:5.3}. Sections~\ref{sec:6}--\ref{sec:7} use central cyclic factors of order at most $q-1$,
+translation quotients of order $q^j$ with $0\le j\le s-1$ and extension transforms on $W/A$ of order
+$q^c$. Character offsets, inverse signs and unitary normalizations are diagonals or permutations.
+Order one needs no gate. Over $\C$ all remaining orders and exponents qualify, including even cyclic
+orders. In particular use \emph{one} transform on $(\F_p)^{ej}$ for $F^j$, without paying $ej$
+successive full-width charges. For $X=N$ in the group calculation or $X=M$ at the appropriate table
+order in \sect{4}, each block has order $O_n(X)$ and their sum is $O_n(X)$. The layers of total
+support $O_n(X)$, including all bounded multiplicity unitaries, cost $O_n(X)$ even with copies and
+sums. Summation proves the upper bounds of Theorem~\ref{thm:main}, including adjoints. The rank
+approximations play no role.
+
+\lead{Transposition in arbitrary bases}
+Reverse the graph of a circuit, seeding each readout by the corresponding new input with its readout
+weight. Pass each accumulated value to its parents with the original edge weights. Path expansion
+gives the ordinary transpose. Conjugating the constants instead gives the adjoint, without
+conjugating the runtime input. For an invertible square map prune dead gates and zero dependencies.
+For $s$ live binary gates there are at most $2s+N$ contributions at $s+N$ receiving wires, every
+input being used. Summing $k$ contributions costs $k-1$ weighted gates by deferring lone scalings,
+so at most $s$ suffice. Counting elementary operations instead, each unary scalar multiplication
+reverses once, and the excess of contributions over receiving wires counts the binary additions, up
+to $O(N)$ endpoint work. Without invertibility one can omit unused inputs, allowing $O(N)$ extra
+work for a square circuit.
+
+For arbitrary representation matrices put $P_{\rm inv}e_g=e_{g^{-1}}$ and $P_{\rm
+swap}e_{\pi,i,j}=e_{\pi,j,i}$. Then
+\begin{equation}\label{eq:7.2}
+ U_G^{-1}=P_{\rm inv}U_G^{\mathsf T}P_{\rm swap}.
+\end{equation}
+Indeed the proposed inverse has entries $\sqrt{d_\pi/N}\,\pi(g^{-1})_{ji}$ where $d_\pi=\dim\pi$.
+Its product with $U_G$ has $(g,k)$ entry $N^{-1}\sum_\pi d_\pi\chi_\pi(g^{-1}k)=[g=k]$ by the
+regular character. This uses no complex conjugation. Transposing \eqref{eq:7.2} also recovers $U_G$
+from the inverse. Thus given either circuit of size $L$ we can use both directions at total cost
+$2L+O(N)$.
+
+For $C_f(g,k)=f(gk^{-1})$ the substitution $g=xk$ gives
+\[
+ C_f=U_G^{-1}D_f U_G,\qquad (D_f A)_\pi=\pi(f)A_\pi,\qquad
+ \pi(f)=\sum_x f(x)\pi(x).
+\]
+The normalization occurs just once on each side of $U_G C_f=D_f U_G$. Whenever the $\pi(f)$ are
+diagonal this costs at most $2L+O(N)$. In particular every class function gives \emph{scalar}
+multipliers in every choice of representation bases by Schur's lemma.
+
+\lead{A subgroup test}
+Suppose an abelian $H\le G$ acts diagonally in the given bases. This allows any $f$ supported on
+$H$. Write $H$ additively. For a cyclic factor of order $d$ let $\zeta_d=\exp(2\pi i/d)$ and put
+\[
+ \rho_d(x)=
+ \begin{cases}
+ \zeta_d^{(2^{-1}\bmod d)x^2},&d>1\text{ odd},\\
+ \exp(\pi i x^2/d),&d\text{ even},\\
+ 1,&d=1.
+ \end{cases}
+\]
+In the even case increasing $x$ by $d$ gives ratio $\exp(\pi i(2x+d))=1$. In both parities
+$\rho_d(x)\rho_d(y)/\rho_d(x-y)=\zeta_d^{xy}$. Multiply the phases across cyclic factors to get
+$\rho$. For $f=\rho^{-1}$ on $H$ and zero elsewhere, the blocks on right cosets $Hg$ are
+$[\rho(x-y)^{-1}]$. Scaling both ends by $\rho$ gives $N/h$ disjoint Fourier transforms of order
+$h=|H|$. Applying \cite{O} to the \emph{batch} gives $2L+O(N)\ge cN\sqrt{\log_2 h}$.
+
+For $G_n$ use its scalar center $H\cong F^\times$. Every supported weight is a class function, hence
+every multiplier is scalar by Schur's lemma, independently of basis. Here $h=q-1$ and the invocation
+of \cite{O} is for $q>2$. For all four groups in an \emph{adapted} basis (one diagonalizing the
+translations) use the image of $V_n$ of order $q^{n-1}$, since it meets scalars trivially. In
+prime-field coordinates the chirp is $\zeta_p^{x\cdot x/2}$ for odd $p$ and
+$i^{\operatorname{wt}(x)}$ for $p=2$. Section~\ref{sec:6} diagonalizes these translations and
+\sect{7.3} splits inside the weight spaces. In both applications $\log h\asymp_n\log N$ as
+$q\to\infty$, so the linear overhead is absorbed.
+
+\lead{Ordinary table of $G_n$}
+Write $X=X_{G_n}$. By \eqref{eq:4.2} and transposition either direction of size $L$ gives the other
+at cost $L+O(M)$. If $P_z e_C=e_{zC}$ for a scalar $z$, then
+\[
+ X P_z=\operatorname{diag}(\omega_\pi(z)) X,
+\]
+where $\omega_\pi$ is the central character. Thus any prescribed linear combination of the $P_z$
+costs at most $2L+O(M)$.
+
+The action on classes of nonzero trace is free since $\tr(zx)=z\tr(x)$. There are at least
+$(q-1)^2q^{n-2}$ such classes, by taking one companion matrix for each monic polynomial with nonzero
+constant and nonzero coefficient of $T^{n-1}$. They form a union of complete orbits of total size
+$\Omega_n(M)$. Use the weights $\rho_{q-1}^{-1}$ on the scalar group, restrict to these orbits and
+scale both ends as above. The resulting single batch of order-$(q-1)$ Fourier transforms costs
+$\Omega_n(M\sqrt{\log M})$ by \cite[Theorem~1.1]{O}. This deduction uses the table itself. The lower
+bounds for the three other tables are proved in \sect{11.2}.
+
+\subsection{From trace-zero convolution to projective incidence}\label{sec:7.5}
+
+\begin{proposition}[Trace-zero reduction]\label{prop:trace}
+Let $m=n^2$, $d=m-2$, $h=q^{d+1}$, and let $L$ be the cost of either direction of the full transform
+on $\PGL_n$, $S_n$ or $\PSL_n$ in any representation bases. Each group has order $\asymp_n h$. For
+every fixed $\eta>0$, a circuit of size $O_{n,\eta}(L+h)$ computes a matrix $B$ satisfying
+\begin{equation}\label{eq:7.3}
+ \|B-R\|_F\le\eta\sqrt h,\qquad \|B\|_{\rm op}=O_n(1),\qquad
+ R_{(a,u),(b,v)}=q^{-d/2}[a-b=u\cdot v]
+\end{equation}
+for all sufficiently large $q$. Here $a,b\in F$, $u,v\in F^d$, and $\|\cdot\|_F$ is the Frobenius
+norm. The circuit for $B$ is exact. Approximation is used only in the lower-bound reduction.
+\end{proposition}
+
+\begin{proof}
+Pair two copies of the space of $n$-by-$n$ matrices by $\tr(XY)$. The identity
+$\tr(E_{ij}E_{kl})=\delta_{jk}\delta_{il}$ proves nondegeneracy even if $\tr(I)=0$. On the two
+projective spaces take
+\[
+ \begin{gathered} P=\frac{q^m-1}{q-1},\quad A=q^{-d/2}[\tr(XY)=0],\quad
+ k_0=\frac{q^{m-1}-1}{q-1},\quad \\ \lambda=q^{-d/2}k_0,\quad
+ J_0=\one\one^{\mathsf T}/P,\quad A_0=A-\lambda J_0.
+ \end{gathered}
+\]
+Both degrees are $k_0$ and distinct rows have $(q^{m-2}-1)/(q-1)=k_0-q^d$ common neighbors. It
+follows that $A A^*=I+(\lambda^2-1)J_0$ and $A_0 A_0^*=I-J_0$. In particular $\|A_0\|_{\rm op}=1$
+and $\|A_0\|_F^2=P-1$.
+
+On both sides take the projective classes of invertible matrices of determinant in $(F^\times)^n$.
+The masks $D_0,E_0$ have density
+\[
+ \alpha=\frac{|\PSL_n|}{P}=
+ \frac{\prod_{i=1}^n(1-q^{-i})}{(1-q^{-n^2})\gcd(n,q-1)}\gg_n 1.
+\]
+Indeed the determinant map from $\PGL_n$ onto $F^\times/(F^\times)^n$ has this subgroup as kernel.
+The trace-zero indicator is unchanged by nonzero scalars and conjugation. Its convolution, with
+column labels inverted, realizes $D_0AE_0$ after scaling, restriction and zero padding. For $S_n$
+use one determinant-one lift of each selected point on each side. The scaling to determinant one
+exists by the mask definition. For $\PGL_n$ simply restrict both indices to the same subgroup. By
+\sect{7.4} the cost is $2L+O_n(h)$, including subtraction of the masked rank-one term to get $D_0
+A_0 E_0$.
+
+Deleting a fixed fraction of the rows and columns may cause a rank error proportional to the order
+of the matrix. Instead move the masks \emph{together}, using uniform linear automorphisms of the
+$m$-space and their contragredient maps on its dual. Write $P_g,Q_g$ for the permutation matrices,
+$D=P_gD_0P_g^*$, $E=Q_gE_0Q_g^*$. They preserve the pairing, so
+\[
+ D A_0 E=P_g(D_0 A_0 E_0)Q_g^* .
+\]
+The action is transitive on incident pairs by extending a point in a hyperplane to an adapted basis.
+Hence $\mathbb E DAE=\kappa A$, where $\kappa$ is the fraction of all incidences retained by
+$D_0,E_0$. Pairing the two indicators with $A$ gives $\kappa\lambda P$. The constant component gives
+$\alpha^2\lambda P$ and each centered indicator has squared norm $P\alpha(1-\alpha)$. Therefore
+\[
+ |\kappa-\alpha^2|\le \alpha(1-\alpha)/\lambda,\qquad \kappa\gg_n1 .
+\]
+We only used transitivity for the uncentered matrix.
+
+For $k$ independent draws define $Z=(k\kappa)^{-1}\sum_i D_i A_0 E_i$. Then
+\[
+ \|Z\|_{\rm op}\le1/\kappa,\quad
+ \mathbb E\|Z-\mathbb E Z\|_F^2\le P/(k\kappa^2),\quad
+ \|\mathbb E Z-A\|_F\le\lambda/\kappa.
+\]
+The variance bound follows by independence and the bound $P$ on each squared norm before division by
+$\kappa$. The bias is $-(\lambda/\kappa)\mathbb E D J_0 E$ and $\|J_0\|_F=1$. Fix a realization with
+$\|Z-\mathbb E Z\|_F^2\le P/(k\kappa^2)$, which exists by averaging. In dual coordinates restrict to
+the two complete affine charts $(1,u,a)$ and $(-b,-v,1)$. Their pairing is $a-b-u\cdot v$, so $A$
+restricts to $R$. As $P\asymp h$ and $\lambda=O(\sqrt{h/q})$, the restricted $Z$ has relative error
+$O_n(k^{-1/2}+q^{-1/2})$ in \eqref{eq:7.3}. Choose $k$ in terms of $n,\eta$, then take $q$ large.
+Restriction cannot increase either norm. This proves the proposition.
+\end{proof}
+
+In the $\PGL_n$ case there is also a direct rank estimate. Use \emph{all} invertible points in each
+chart. The two determinants restrict to nonzero polynomials of degree at most $n$ by
+dehomogenization, so each chart misses at most $nh/q$ points. Zero padding gives a matrix $T$ of
+cost $2L+O_n(h)$ with $\rank(R-T)\le 2nh/q$. When $\gcd(n,q-1)=1$ the canonical map $S_n\to\PGL_n$
+is an isomorphism and this estimate applies to both special groups as well.
+
+\subsection{The spectral price of affine incidence}\label{sec:7.6}
+
+We now prove a uniform bound for \eqref{eq:7.3}. In \sects{7.6}{7.7} we allow any fixed $d\ge1$ and
+$h=q^{d+1}$. The group application uses $d=n^2-2\ge2$. The scalar coordinate that indexes a family
+of Fourier matrices is hidden in the original circuit. Fourier analysis on a \emph{copied tensor}
+makes a sum constraint visible without charging a transform to the circuit. We keep the entire
+constraint. The restriction to prime-field boxes in Appendix~\ref{sec:A.3} would lose a constant
+number of bits per prime-field coordinate.
+
+\begin{proposition}[Robust affine incidence bound]\label{prop:robust}
+For each fixed $d\ge1$ and all sufficiently large $q$, any complex matrix $D$ of order $h$ with
+$\|D-R\|_F\le 2^{-13}\sqrt h$ needs $\Omega(h\sqrt{\log h})$ gates, even allowing a further rank
+error $o(h)$.
+\end{proposition}
+
+We prove the spectral estimate here and the gate comparison in \sect{7.7}.
+
+All logarithms through \sect{7.7} are binary. For a matrix $D$, copy its row to the two left corners
+and its column to the two right corners of a centered rectangle of width one and height $l>0$. In
+the order upper left, lower left, upper right, lower right this tensor is
+\[
+ \mathcal C(D)=\sum_{i,j}D_{ij}\,e_i\otimes e_i\otimes e_j\otimes e_j .
+\]
+Copying is linear and preserves Frobenius norm. Write $\Delta=1+l$ and $2\delta=l+\sqrt{1+l^2}$.
+
+\lead{Spectral input}
+We specify the conventions of \cite[\S\S2--3]{G} since we will take a supremum. For a compatible
+ordinary spectral system on the whole plane over $\C$ the price on sites $S$ is
+$\Delta(S)\log\Phi_S$, where $\Delta(S)$ is the semiperimeter of the convex hull (length for a
+segment). The spectral value $\Phi_S$ is monotone under local linear maps, multiplicative on tensor
+products grouped site by site, additive on direct sums and subadditive on ordinary sums. It has
+Zariski closed sublevel sets in fixed format. A shared label of size $b$ on sites $S$ costs
+$\Delta(S)\log b$. Prices are compatible upon adjoining unused sites. These are the properties in
+\cite[\S2.1]{G}, also used in \cite[\S\S2--3]{O}. The geometric background for \cite{G} is developed
+in \cite{ATG}. For the zero tensor take value zero and price $-\infty$. Let $\mathcal P$ be the
+supremum of prices over these systems. Local invertible changes preserve the price. At the rectangle
+a matrix of order $h$ satisfies
+\begin{equation}\label{eq:7.4}
+ \mathcal P(\mathcal C(D))\le 2\delta\log h.
+\end{equation}
+Supply each index to both corners of its side and the center, then apply the functional of entries
+at the center. Each triangle has semiperimeter $\delta$, as in Figure~\ref{fig:geometry}(a). The two
+indices can be supplied independently because prices add before the contraction.
+
+\begin{figure}[tbp]
+\centering
+\setlength{\unitlength}{1pt}
+\small
+\begin{picture}(390,88)
+\linethickness{.55pt}
+\put(19,20){\line(0,1){48}}
+\put(19,20){\line(3,1){72}}
+\put(19,68){\line(3,-1){72}}
+\put(163,20){\line(0,1){48}}
+\put(163,20){\line(-3,1){72}}
+\put(163,68){\line(-3,-1){72}}
+\put(19,20){\circle*{3}}\put(19,68){\circle*{3}}
+\put(163,20){\circle*{3}}\put(163,68){\circle*{3}}
+\put(91,44){\circle*{3.5}}
+\put(91,60){\makebox(0,0){$D_{ij}$}}
+\put(10,68){\makebox(0,0){$i$}}\put(10,20){\makebox(0,0){$i$}}
+\put(172,68){\makebox(0,0){$j$}}\put(172,20){\makebox(0,0){$j$}}
+\put(91,3){\makebox(0,0){(a) One contraction}}
+\put(227,20){\line(0,1){48}}
+\put(227,20){\line(3,2){36}}
+\put(227,68){\line(3,-2){36}}
+\put(371,20){\line(0,1){48}}
+\put(371,20){\line(-3,2){36}}
+\put(371,68){\line(-3,-2){36}}
+{\color{navy}\linethickness{1pt}\put(263,44){\line(1,0){72}}}
+\put(227,20){\circle*{3}}\put(227,68){\circle*{3}}
+\put(371,20){\circle*{3}}\put(371,68){\circle*{3}}
+\put(263,44){\circle*{3.5}}\put(335,44){\circle*{3.5}}
+\put(263,59){\makebox(0,0){$L_{it}$}}\put(335,59){\makebox(0,0){$R_{tj}$}}
+\put(299,34){\makebox(0,0){$1/2$}}
+\put(218,68){\makebox(0,0){$i$}}\put(218,20){\makebox(0,0){$i$}}
+\put(380,68){\makebox(0,0){$j$}}\put(380,20){\makebox(0,0){$j$}}
+\put(299,3){\makebox(0,0){(b) A rank factorization}}
+\end{picture}
+\caption{Two ways to supply the copied indices on a rectangle of width one. Each triangle carries a
+single shared index. In (a) the central site evaluates the matrix entry. In (b) the interior sites
+contract $D_{ij}=\sum_t L_{it}R_{tj}$ along a segment of length $1/2$. Only that segment pays for
+the range of $t$.}
+\label{fig:geometry}
+\end{figure}
+
+Here is the precise extra input \cite[Lemma~2.1, (2.2)--(2.4)]{G}. Several ports may be placed at
+one site. Let $Y$ be the indicator tensor of a nonempty relation on finite alphabets $A_i$ at
+positions $x_i$. There must be a \emph{fixed} second relation on the same ports. For generic
+$g\in\mathbb R^2$ choose ports $I(g)$, constant on the chambers of a finite hyperplane arrangement,
+so projection of the first relation to $I(g)$ and of the second to its complement are both
+bijections onto the respective full products. Put
+\[
+ w=\sqrt{2\pi}\,\mathbb E_{g\sim N(0,I_2)}
+   \sum_{i\in I(g)}\log |A_i|\ (x_i\cdot g).
+\]
+If $Y=Z+E$ with $\|E\|_F\le\epsilon_0\|Y\|_F$ and $\log(1+3\epsilon_0)<\tau<1/2$, then
+\begin{equation}\label{eq:7.5}
+ (1-\tau)(w-\mathcal P(Z))
+ \le \tau[\mathcal P(E)-w]_+ + T_0 h_2(\tau),
+\end{equation}
+where $T_0$ is the length of a spanning tree of the sites, $h_2$ binary entropy and the positive
+part is taken as zero for $E=0$. The projections may skip earlier ports in the ordering by $x_i\cdot
+g$, and the alphabets may have different sizes. We apply the inequality for each finite $q$ before
+passing to the limit.
+
+\lead{Frequency completion}
+In the orthonormal scalar basis $q^{-1/2}\psi(-sa)$ the blocks of $R$ are
+\[
+ F_s=q^{-d/2}[\psi(su\cdot v)]_{u,v\in F^d}.
+\]
+Indeed $b=a-u\cdot v$. Each block for $s\ne0$ is unitary by additive orthogonality. This uses only
+nontriviality of $\psi$, even if $\psi(1)=1$. Let $R'$ replace $F_0$ by $I$ and let $\widetilde R$
+replace it by $F_1$. Both matrices are unitary. Their differences from $R$ have rank at most $h/q$
+and Frobenius norm at most $2\sqrt{h/q}$, since each of the three possible zero blocks has Frobenius
+norm $q^{d/2}$. The two completions differ by at most $2\sqrt{h/q}$ as well. We choose $F_1$ for the
+price proof so that multiplication by the block parameter is bijective even at zero.
+
+Define $\sigma(s)=s$ for $s\ne0$, $\sigma(0)=1$. In physical coordinates
+\[
+ \widetilde R_{(a,u),(b,v)}
+ =q^{-1-d/2}\sum_{s\in F}\psi\big(s(b-a)+\sigma(s)u\cdot v\big).
+\]
+On the four scalar copies apply normalized Fourier matrices with kernels $\psi(ia)$, $\psi(ja)$,
+$\psi(-kb)$ and $\psi(-tb)$, respectively. On the two left vector copies use $\psi(-x\cdot u)$ and
+$\psi(y\cdot u)$ with unitary normalization. Leave the right vector copies unchanged. The combined
+exponent of $\psi$ is
+\[
+  (i+j-s)a+(s-k-t)b+(\sigma(s)v-x+y)\cdot u.
+\]
+The local normalization $q^{-2-d}$ cancels the factor $q^{2+d}$ from the three sums. Orthogonality
+in $a,b,u$ gives $q^{-1-d/2}$ times the indicator $Y$ of
+\begin{equation}\label{eq:7.6}
+ \begin{gathered}\begin{array}{c|cccc}
+   &\text{upper left}&\text{lower left}&\text{upper right}&\text{lower right}\\ \hline
+   \text{scalar}&i&j&k&t\\
+   \text{vector}&x&y&v&v'
+ \end{array}
+ \\[3pt]
+ i+j=k+t=s,\quad v=v',\quad x-y=\sigma(s)v .
+ \end{gathered}
+\end{equation}
+There are $q^{3+2d}$ words, consistent with squared norm $h$ after scaling. These six transforms are
+local changes for the tensor test only.
+
+\lead{Two complementary projections}
+In decreasing order of $x_i\cdot g$ on the four corners, take the first three scalar ports. For the
+vector ports take the first two, skipping the second right port if both right ports lead and taking
+the first left one instead. The three scalar inputs give the fourth scalar and $s$. Now any pair of
+vector inputs except the two right ones gives exactly one completion. For the two left inputs use
+$v=(x-y)/\sigma(s)$. For a mixed pair use the given right vector and solve for the missing left
+vector.
+
+For the second relation require the four scalars to be equal, and independently require the two left
+vectors to equal a common vector $z$ and the difference of the right vectors to equal $z$. Any one
+scalar is free. Any two vector ports other than the two left ones are free and determine the rest.
+The complement of the chosen pair can never be the two left ones. For example, if the right corners
+lead, the main relation reads a right vector and the leading left vector. The complementary relation
+then reads the other left and right vectors. If the left corners lead, the complementary relation
+reads both right vectors and takes their difference. Thus the same two relations work in all
+directions. Ties are confined to the lines $g_1=0$, $g_2=0$ and $g_1=\pm l g_2$. Using $s$ in place
+of $\sigma(s)$ would fail exactly at the two-left reading with zero sum.
+
+To compute $w$, put $a_0=l|g_2|$, $c_0=|g_1|$. The four projections sum to zero, so the first three
+sum to $(a_0+c_0)/2$. For vectors the selected sum is $a_0$ if $a_0\ge c_0$. When $c_0>a_0$ it is
+$c_0$ if the left side leads and $a_0$ if the right side leads. Its conditional mean over signs is
+$(a_0+\max(a_0,c_0))/2$. Using $2\max(|x|,|y|)=|x+y|+|x-y|$ and $\sqrt{2\pi}\mathbb E|g_1|=2$ gives
+\begin{equation}\label{eq:7.7}
+ w=(\Delta+2\delta d)\log q
+   =\Delta\log h+(2\delta-\Delta)d\log q .
+\end{equation}
+In particular the scalar term is the whole $\Delta\log q$, independently of $p$ and $e$.
+
+\lead{From the error tolerance to one spectral system}
+Set $m_0=\log h$, $l=6/\sqrt{m_0}$ and $\tau=1/64$. If $\|D-R\|_F\le 2^{-13}\sqrt h$, then for $q\ge
+2^{28}$ we have
+\[
+ \frac{\|D-\widetilde R\|_F}{\sqrt h}
+ \le 2^{-13}+\frac{2}{\sqrt q}\le 2^{-12}=:\epsilon_0 .
+\]
+This threshold concerns only the change of reference matrix. The estimates below hold for all
+sufficiently large $q$. Copy $D$ and $\widetilde R-D$, apply the same six local unitaries to both
+tensors and scale both by $q^{1+d/2}$. The results $Z,E$ satisfy $Y=Z+E$ in \eqref{eq:7.5}. The
+relative Frobenius error is at most $\epsilon_0$ because $\|\widetilde R\|_F=\sqrt h$, and $\mathcal
+P(Z)=\mathcal P(\mathcal C(D))$.
+
+For a nonzero residual, \eqref{eq:7.4} applies to its source $\mathcal C(\widetilde R-D)$. Combining
+it with \eqref{eq:7.7} gives two estimates with the same denominator,
+\[
+\begin{aligned}
+ \bigl[\mathcal P(E)-w\bigr]_+
+ &\le (2\delta-\Delta)\log q
+ =\frac{36}{(d+1)(1+\sqrt{1+l^2})}\le9,\\
+ w-\Delta\log h
+ &=\frac{36d}{(d+1)(1+\sqrt{1+l^2})}
+   \longrightarrow \frac{18d}{d+1}\ge9 .
+\end{aligned}
+\]
+The first bound still holds for $E=0$ by convention. We have $\log(1+3\epsilon_0)<\tau<1/2$, and a
+tree along three sides has length $T_0=1+2l\le2$ eventually. Since $h_2(1/64)<1/8$, \eqref{eq:7.5}
+gives
+\[
+ w-\mathcal P(Z)\le
+ \frac{9/64+2h_2(1/64)}{63/64}<\frac{25}{63}<1.
+\]
+As $\Delta\to1$, the second estimate implies $w-1>\Delta(\log h+3)$ eventually. Consequently
+\begin{equation}\label{eq:7.8}
+ \sup_{\text{systems}}\Phi(\mathcal C(D))>8h .
+\end{equation}
+The argument also applies to $R$ and $R'$ by their distances to $\widetilde R$. The strict
+inequality allows us to fix, for this $D$, \emph{one} compatible system with $\Phi(\mathcal
+C(D))>8h$. Attainment of the supremum is unnecessary. We keep this system throughout the circuit
+comparison.
+
+\subsection{From the price to gates}\label{sec:7.7}
+
+Suppose $D=M+E_{\rm rk}$, where $M$ is the transfer matrix of an acyclic circuit with $S$ binary
+gates and $\rank E_{\rm rk}\le r$. This second error may have arbitrarily large Frobenius norm. Put
+\[
+ j=\lceil1/l\rceil,\qquad H=jh,\qquad k=j2^{j-1}.
+\]
+An acyclic circuit is a uniquely solvable binary linear system. Apply the time expansion of
+\cite[Lemma~3.3]{O} \emph{once}, to $M$. It places $I_j\otimes M$ in the Zariski closure of sums of
+a matrix of rank at most $S$ and one of support at most $k$ per row. In the proof of that lemma the
+time shifts differ by rank one per state. Only the extra error is repeated in the rank count.
+Indeed,
+\[
+ I_j\otimes D=I_j\otimes M+I_j\otimes E_{\rm rk},
+ \qquad \rank(I_j\otimes E_{\rm rk})=j\rank E_{\rm rk}\le jr .
+\]
+Translation by this fixed matrix followed by copying is an affine map. Therefore $\mathcal
+C(I_j\otimes D)$ lies in the closure of the corresponding copied sums with rank budget $S+jr$ and
+the same row support budget $k$.
+
+We use the rectangle estimates of \cite[\S2]{O} in the form of the direct rank comparison in
+\cite[\S6.2]{G}. For the row-sparse term, supply a common row label to all four corners and an index
+in the row support to the right pair along a segment of length $l$. Both right corners can output
+the selected column and one can insert its coefficient. The value is at most $H k^{l/\Delta}<3H$
+eventually, since $(l/\Delta)\log k\to1$.
+
+For the rank term suppose $S+jr\le\beta H$, where $\beta=2^{-80}$. Supply the row label to the two
+left corners and a point a distance $1/4$ horizontally inward from their midpoint. Supply the column
+label symmetrically on the right. Contract the rank factorization along the segment of length $1/2$
+between the two interior points, as in Figure~\ref{fig:geometry}(b). The two triangles and this
+segment give a price at most
+\[
+ (l+\sqrt{1/4+l^2})\log H+\tfrac12\log(\beta H)
+ \le(\Delta+l^2)\log H+\tfrac12\log\beta .
+\]
+Since $l^2\log H\to36<40$, the rank term has value at most $H$ eventually. The zero tensor has value
+zero. In our fixed system, subadditivity and closed sublevel sets give a bound of $4H$ on the whole
+closure. Conversely, the time index occurs at every corner, so this tensor is a direct sum and
+\[
+ \Phi\bigl(\mathcal C(I_j\otimes D)\bigr)
+ =j\Phi(\mathcal C(D))>8H .
+\]
+It follows that $S+jr>\beta jh$. If $r=o(h)$, then $r\le\beta h/2$ eventually, whence
+$S>(\beta/2)jh=\Omega(h\sqrt{\log h})$. This proves Proposition~\ref{prop:robust}.\hfill$\square$
+
+Apply this to $D=B$ with $r=0$. The circuit cost in \sect{7.5} is $O_n(L+h)$ for the fixed
+tolerance. Since $N\asymp_n h$, absorbing the linear cost gives $L=\Omega_n(N\sqrt{\log N})$. This
+proves the unrestricted full-transform part of Theorem~\ref{thm:main}, including sequences such as
+$q=p^p$. The constants are independent of both the characteristic and the extension degree.
+
+\begin{proof}[Proof of Theorem~\ref{thm:inc}]
+ In projective dimension $d+1$ with any fixed $d\ge1$, retain any fixed positive fraction of points and any fixed positive fraction of hyperplanes. With $P=(q^{d+2}-1)/(q-1)$ the resulting incidence matrix has complexity $P(\log P)^{1/2+o(1)}$. Indeed, the projective part of \sect{7.5} uses only a perfect pairing of two $(d+2)$-spaces. For densities $\alpha_1,\alpha_2\ge c>0$ the same centered calculation gives
+\[
+ |\kappa-\alpha_1\alpha_2|\le
+ \frac{\sqrt{\alpha_1(1-\alpha_1)\alpha_2(1-\alpha_2)}}{\lambda}.
+\]
+Starting from the restricted matrix itself, pad it to order $P$. The paired permutations and
+averaging of \sect{7.5} use only $\kappa\gg_c1$, so \sects{7.6}{7.7} give the lower bound with
+constants depending on $c,d$. The cyclic labeling in \sect{3} realizes the full incidence matrix by
+one cyclic sum kernel of order $P$, computed using two cyclic Fourier transforms and diagonal
+scaling. This proves the upper bound by \cite[Theorem~1.1]{O}. In particular, already convolution by
+the single indicator of trace zero on $\PGL_n$, $S_n$ or $\PSL_n$ has logarithmic exponent $1/2$. It
+contains the determinant-restricted incidence matrix up to scaling and relabeling, and the upper
+bound also follows from the full transform and a scalar multiplier.
+\end{proof}
+
+\section{Integral convolution in the Whittaker corner}\label{sec:8}
+
+The usual complex decomposition divides by $|G_n|$. To transfer a rank estimate to a field whose
+characteristic divides that order, we first eliminate all denominators except powers of $p$, keeping
+the coefficients of the multiplier as independent variables.
+
+Assume $K$ has characteristic zero or characteristic $\ell\ne p$, and extend it to a splitting field
+for the additive characters. Put $u_0=q^{b_n}$. In this section alone $e$ denotes the idempotent
+$e_*$, in place of the extension degree. Consider left multiplication by an arbitrary $z=eze$ in the
+$b_t$ basis, globally ($B=q^n$) or from determinant $D$ to $E$ ($B=q^{n-1}$). By \sect{5.3} discard
+non-open input and output indices at rank cost $O_n(B/q)$. Keep every summand of $z$.
+
+For open indices $r,t$ let $C_{r,t}$ be the coefficient of $b_r$ in $z b_t$. Over $\C$, taking the
+coefficient of identity after multiplication by $b_{r^{-1}}$ gives
+\begin{equation}\label{eq:8.1}
+ C_{r,t}=\frac{u_0^2}{|G_n|}\sum_{\pi\ {\rm generic}}
+    (\dim\pi)\,J_\pi(r^{-1})\,\tr\pi(z)\,J_\pi(t).
+\end{equation}
+Indeed the pairing on open indices is $\delta_{r,t}/u_0^2$ and the regular trace is $|G_n|$ times
+the identity coefficient. This step is only in characteristic zero.
+
+For each torus define
+\[
+ A_T(t,x)=\frac{\epsilon_T}{u_0}\sum_{v\in U_n}\psi_*(v)^{-1} H_T(vt,x).
+\]
+Write $z=\sum_s z_s b_s$ over \emph{all} compatible representatives. Set $b_T(x)=\sum_s z_s
+A_T(s,x)$. For a regular label $\theta$ one has
+\[
+ J_\pi(t)=\sum_x A_T(t,x)\theta(x),\qquad
+ \tr\pi(z)=\sum_x b_T(x)\theta(x).
+\]
+Let $T^{\rm reg}$ be the regular elements and $X_T$ contain exactly one point of every $W_T$ orbit
+therein. Write $\mathcal E$ for the error matrix. The integral approximation we need is
+\begin{equation}\label{eq:8.2}
+ C_{r,t}\ =\ u_0\sum_T
+ \sum_{\substack{x\in X_T\\y\in T^{\rm reg}}}
+ A_T(r^{-1},x)\ b_T((xy)^{-1})\ A_T(t,y)
+ + \mathcal E_{r,t},\quad \rank\mathcal E=O_n(B/q).
+\end{equation}
+All non-error coefficients on the right use only $p$-power denominators. In the determinant version
+the sums have $\partial x=E^{-1}$ and $\partial y=D$ automatically, including the sign of the
+monomial determinant. In particular, no division by a Weyl group order is required.
+
+\begin{proof}[Proof of \eqref{eq:8.2}]
+In \eqref{eq:8.1} remove the generic labels with repeated support, at most $O_n(q^{n-1})$. In a
+determinant slice this costs $O_n(q^{n-2})$ since twisting by any determinant character just
+multiplies $J_\pi(t)$ by a constant across that slice. The twist stabilizer has size at most $n$ by
+the scalar test. The remaining terms are indexed by regular $\theta$ modulo $W_T$, with coefficient
+$u_0/|T|$. For each such label replace the two outer expressions for $J$ by the sums over regular
+elements only. The discarded factors go through class coordinates for nonsquarefree polynomials.
+There are $O_n(q^{n-1})$ such classes, or $O_n(q^{n-2})$ per fixed nonzero determinant. Indeed the
+discriminant in the $n-1$ free coefficients is a bounded-degree nonzero polynomial even at fixed
+constant term, as over the algebraic closure one can choose distinct nonzero roots with prescribed
+product. The count follows by the polynomial zero bound and the bounded number of partitions. The
+rank bound for replacing both factors follows by telescoping. This argument treats repeated-root
+regular Jordan blocks too. Keep $b_T$ unchanged.
+
+Sum over all regular $\theta$ with the factor $1/|W_T|$. The outer sums and the symbol are invariant
+under the action on labels by \eqref{eq:4.1}. In the first outer sum each regular element orbit has
+exactly $|W_T|$ terms. After the label sum, these terms have equal contributions by changing
+$\theta$ and $y$ simultaneously. Therefore restrict the first sum to $X_T$ and remove the factor
+$1/|W_T|$. Extend the label sum to \emph{all} $\theta$. There are $O_n(q^{n-1})$ added labels since
+a proper Frobenius period loses at least one power, as does a collision of two full orbits. In a
+determinant slice the right outer vector is again proportional across every determinant-twist orbit.
+These orbits have size $q-1$ on the raw tuple since $\partial$ is onto, and preserve exceptionality.
+Thus the same rank budgets apply. Orthogonality on $T$ cancels $|T|$ and leaves precisely
+\eqref{eq:8.2}.
+
+\lead{Integral identity}
+Fix $q$, the additive character and, when relevant, $D,E$. Work over $R=\mathbb Z[1/p,\zeta_p]$ with
+an independent indeterminate $Z_s$ per compatible monomial. The exact coefficients are read as
+$u_0^2$ times the coefficient at $r$ in $\sum_s Z_s e s e t e$. Both this matrix and the displayed
+approximation in \eqref{eq:8.2} belong to $R[Z_s]$, the latter by \eqref{eq:4.1}. Every minor of
+their difference above the summed rank budget vanishes for every complex assignment. Since $\C$ is
+infinite and $R\hookrightarrow\C$ injects, these minors vanish identically in $R[Z_s]$.
+
+\lead{Specialization}
+Now map $R$ into a splitting field of characteristic $\ell\ne p$, sending $\zeta_p$ to a primitive
+root. Distinct phases remain distinct, preserving compatibility. Substitute arbitrary $z_s$. The
+minors still vanish, proving \eqref{eq:8.2} even when $\ell\mid |G_n|$ or $\ell\mid |W_T|$.
+Rescaling the original additive character before reduction covers every nontrivial one. Only the
+polynomial identities are specialized.
+\end{proof}
+
+Compute $A_T$ by bounded-support $H_T$ and \sect{5}. The symbol $b_T$ is precomputed. Translating
+norm fibers and inverting labels makes the middle a restricted sum kernel on $\ker\partial$
+(globally on $T$), of bounded generator number.
+
+\section{Descent by one additive coordinate}\label{sec:9}
+
+Descending directly from $K(\zeta_p)$ multiplies the rank budget by up to $[K(\zeta_p):K]$, which
+may be too large as $p$ grows. We implement all nontrivial additive characters together, using the
+width saved at the first projection.
+
+\subsection{Paths for the convolution operator}\label{sec:9.1}
+
+Use left multiplication, with entries $f(gk^{-1})$, extending $S_n$ weights by zero. Over the
+splitting field apply both trees of \sect{6.1}. Left and right projections commute and each
+standardized all-nonzero pair acts by $a\mapsto e_*ae_*$, with right phases chosen accordingly. Thus
+each pair gives a corner or one determinant slice. Transport shifts determinants by fixed factors.
+Slice dimensions can differ but each slice has $(q-1)^{n-1}$ open coordinates, versus $(q-1)^n$
+globally. With $L_0=\prod_{i=1}^{n-1}(q^i-1)=u_0(1-O_n(1/q))$, the $L_0^2$ independent pairs miss
+only $O_n(N/q)$ dimensions by $|G_n|=q^{n^2}\prod_{i=1}^n(1-q^{-i})$. This uses the explicit
+compatible lines in every cross characteristic, without assuming free right actions on double
+cosets.
+
+Right operations commute with left convolution. On the left the first projection commutes by
+$V_n$-invariance. Transport by $h$ changes the multiplier to $hfh^{-1}$. Subsequent translations
+conjugated back lie in $D_n$, since the upper-left $G_{n-1}$ transporters normalize $D_n$. Thus each
+projection commutes with its current multiplier. At the endpoint use $z=e_*f'e_*$ with $f'$ the
+transported weight. Formula \eqref{eq:8.2} permits a separate symbol per path, essential even for
+split classes of $S_n$.
+
+\subsection{The first projection and all subsequent layers}\label{sec:9.2}
+
+Put $\mathcal R=K[F,+]$ with basis $[v]$, multiplication $[v][w]=[v+w]$. Use the augmentation-zero
+summand cut out by $P=1-q^{-1}\sum_{v\in F}[v]$, with 1 denoting $[0]$. After extension, evaluation
+at $\psi_s(v)=\psi(sv)$, $s\ne0$, identifies $P\mathcal R$ with the product of all nontrivial
+additive components. This is a proof of identities and rank counts. The following actual coordinate
+layers are over $K$.
+
+On each free $V_n$ orbit put $m=n-1$. For $a(x)$ on $F^m$ take one row $\lambda$ per line in the
+dual space and form
+\[
+           P\sum_{x\in F^m} a(x)[\lambda x] .
+\]
+Evaluation gives the transform at $s\lambda$, uniquely parametrizing all nonzero frequencies. Before
+$P$ this is point-hyperplane incidence of \sect{3}. Write $I$ for incidence and $P$ also for
+blockwise centering. Of the $a=(q^m-1)/(q-1)$ dual lines, $b=(q^{m-1}-1)/(q-1)$ annihilate any
+nonzero difference. Counting gives
+\[
+ I^{\mathsf T} P I=(a-b)\mathrm{Id}+(b-a/q)\one\one^t
+ =q^{m-1}(\mathrm{Id}-q^{-m}\one\one^t).
+\]
+The ratios defining $a,b$ are integer counts. No inverse of $q-1$ is used. Centered arrays have
+dimension $a(q-1)=q^m-1$, so $q^{1-m}I^{\mathsf T}$ inverts on this summand, also for $m=1$.
+Centering costs one rank per line. Discard the constant input. This first grouping saves $q-1$ in
+the number of path labels. Use transporters taking $\lambda$ to the standard row independently of
+$s$. Every subsequent nonzero frequency is enumerated as $s\mu$ with $\mu$ ranging over \emph{all}
+nonzero rows of the appropriate size, using the same $s$.
+
+A layer with phase $\psi_s(c)$ is the translation $[c]$. A Fourier layer on an $F$ coordinate is the
+map with entries $[xy]$ (or $[-xy]$). In the extra coordinate its entries are $[v=w+xy]$ in
+indicator notation, a point-line incidence of \sect{3}. Higher dimensions use successive such
+layers. Inverse Fourier steps use opposite phases and powers of $q$. Type 1 lookups with phases
+still have linear total support at the enlarged width. All the orbit-basis changes on projected
+coset lines can use unnormalized coordinates by extending a representative by phases on its orbit
+and extracting at the representative. Projections by averaging multiply by inverse orbit sizes, all
+powers of $q$. In the monomial orbit calculation of \sect{6.1} the stabilizer phase is the
+restriction of an $F$-linear functional followed by $\psi_s$ since on the stabilizer intersection
+the two simple-root sums are linear in the matrix increments. They descend to the projected subgroup
+by compatibility and extend $F$-linearly. A functional vanishing after $\psi_s$ on an $F$-space is
+zero, by scaling. Thus all orbit decisions and frequency offsets can be chosen independent of $s$.
+This proves that the forward and reverse left and right computations use the asserted layers over
+$K$.
+
+The orbit sums of \sect{5} are integers independent of $s$. For each monomial $t$ the family of
+coefficients of $b_t$ in $e_*f'e_*$ is represented in $P\mathcal R$ by $u_0^2/h_t$ times the
+coefficient at $t$, interpreting phases as translations. Therefore $b_T(x)$ also lifts. Only the
+middle of \eqref{eq:8.2} needs arbitrary ring multiplication. It is convolution in the extra
+coordinate, giving a type 3 kernel on the torus or norm subgroup times $(F,+)$ after a sign change.
+
+There are $L_0^2/(q-1)$ grouped pairs of width $O_n(qB)$ each, hence width $O_n(N)$. After extending
+the field, ranks add across the $q-1$ components, each costing $O_n(B/q)$ in \eqref{eq:8.2}. The
+unused trivial component costs at most $B$ per pair since all operations commute with translations.
+Rank is unchanged by extension, so the total error is $O_n(N/q)$ over $K$. Apply \sect{3}.
+
+For $\PSL_n$ pull back to $S_n$ and restrict to coset representatives, losing a factor at most $n$.
+For $\PGL_n$ take representatives at a fixed determinant for each element of
+$F^\times/(F^\times)^n$, then one per residual central orbit. There are at most $n$ determinant
+choices. Between any two fixed determinant fibers left multiplication uses the corresponding input
+and output slices in \sect{8}. The complete proof above works unchanged with those two fibers
+because translations preserve determinant, transports shift each by a constant and the multiplier
+may be supported at any one determinant. This proves the quotient assertion with the correct orders.
+
+\section{Defining characteristic by a weighted digit filtration}\label{sec:10}
+
+Now $K$ has characteristic $p$, fixed, so $e\to\infty$. First, one needs the correct symmetry of the
+kernel. Use entries $f(g^{-1}k)$, obtained by a row permutation. They are invariant under
+simultaneous left multiplication by the entire group and simultaneous right multiplication by $U$ by
+the assumed conjugation invariance. Write the split Borel as $B=U\rtimes T$. By the Bruhat
+decomposition~\cite{Conrad} the set $B w_0 U$ is a free transitive orbit of $B\times U$ acting by
+$(b,u):g\mapsto bgu^{-1}$. The other cells together have size $O(N/q)$ since each loses at least one
+positive root coordinate. Removing just their row and column indices leaves an arbitrary invariant
+matrix on this regular orbit. It acts as right multiplication in the group algebra of
+\[
+                    H=(U\times U)\rtimes T ,
+\]
+with $T$ trivial on the second copy. Indeed on the orbit identified with $H$ its entries depend only
+on the difference $h^{-1}h'$. We prove the claim for every right multiplier on this solvable group.
+No assumption on the product cell remains.
+
+Use ordered positive-root coordinates on both copies of $U$. We recall the standard split
+root-subgroup facts used here (the Chevalley commutator formula and the ordered product description
+of $U$ in Carter~\cite{Carter}). The coordinates are independent elements of $F$. The torus acts on
+each by a multiplicative character $\alpha_i$. In the product of $(x,t)$ with $(v,a)$ the new torus
+is $ta$ and each new root coordinate is
+\[
+ y_i=x_i+\alpha_i(t)v_i+
+           P_i\big((x_j,\alpha_j(t)v_j)_{\operatorname{ht}j<\operatorname{ht}i}\big).
+\]
+Each monomial of $P_i$ has total root height $\operatorname{ht}i$ and degree at least two. This
+follows by collecting the root factors in order, since commuting roots $\alpha,\beta$ produces only
+terms $c x^r y^s$ in roots $r\alpha+s\beta$ with $r,s>0$. Vanishing structure constants in bad
+characteristic just remove terms. In type A this also follows from matrix multiplication. For
+$\mathrm{Sp}_{2m}$ use
+\[
+ U(A,S)=\begin{pmatrix} A&AS\\0&A^{-\mathsf T}\end{pmatrix},\quad
+ U(A,S)U(B,T')=U(AB,T'+B^{-1}SB^{-\mathsf T})
+\]
+with upper unitriangular $A,B$ and symmetric $S,T'$, also in characteristic two.
+
+Work over the compositum with $F$, of degree at most $e$ over $K$. Use moment coordinates, i.e.
+evaluate the coefficient vector against all functions
+\begin{equation}\label{eq:10.1}
+                   \chi(t)\prod_i x_i^{k_i},\qquad 0\le k_i<q,
+\end{equation}
+where $\chi$ ranges over all characters of the split torus with values in $F^\times$, and $0^0=1$.
+This is an invertible basis transformation. In one root coordinate, the nonzero points and exponents
+$0,\ldots,q-2$ give the multiplicative DFT. The extra exponent $q-1$ agrees with exponent 0 on
+nonzero points and is zero at the origin. Subtraction recovers the origin coordinate. Thus both
+directions use a DFT, diagonal scalings and linear total support operations. The torus factors use
+cyclic transforms. Section~\ref{sec:3} applies in this extension.
+
+Choose weights $w_i=C^{\operatorname{ht}i}$ with integer $C$ greater than twice the maximum root
+height plus two, and put $W(k)=\sum_i w_i |k_i|_p$ for the sum of the weighted base-$p$ digits. For
+each monomial in $P_i$, the sum of the weights of its input $x$ factors counted with multiplicity is
+strictly less than $w_i$, since the degree is bounded by the maximum height. Substitute the product
+into \eqref{eq:10.1} and expand each digit using Frobenius. More explicitly each of the $k_{i,h}$
+copies at digit $h$ chooses one summand of $y_i$ raised to $p^h$. A copy choosing $x_i$ keeps its
+input weight. Every other choice loses at least one, measured before carrying, including a pure
+multiplier term. The other factors are functions of $v,a$ times characters of $t$. When exponents of
+an input variable are collected, carry every $p$ copies at one digit to a single copy at the next
+digit, wrapping $e$ to 0 since $x^q=x$. Each carry loses $(p-1)w_i$ in weight. This procedure
+terminates, represents positive exponents by $1,\ldots,q-1$ and keeps exponent zero at zero. So
+every term uses an input moment $(l,\chi')$ with
+\begin{equation}\label{eq:10.2}
+     W(k)-W(l)\ \ge\ \#\{\text{nonidentity choices}\}+\#\{\text{carries}\}.
+\end{equation}
+For given choices the ratio $\chi'/\chi$ is determined by the selected torus factors, independently
+of the multiplier values or their sum with arbitrary coefficients.
+
+For uniform $k$ the digits are independent, with $\mu=\mathbb E W(k)=e(p-1)\sum_i w_i/2$. Discard
+both input and output moment indices outside $[\mu-e^{.86},\mu+e^{.86}]$. Hoeffding gives relative
+rank cost $O(\exp(-\Omega_{p,n}(e^{.72})))$. In the remaining matrix a term has at most $2e^{.86}$
+events in \eqref{eq:10.2}. Record the root, position and bounded local choice for each such event.
+The record determines the digit difference in either direction (each carry subtracts $p$ in one
+place and adds 1 in the next), and determines the torus character displacement. For either fixed
+endpoint at most
+$\exp(O_{p,n}(e^{.86}\log e))=q^{o(1)}$ opposite endpoints are possible. This is a simultaneous
+support bound for every multiplier and thus also for their sum. Combining the moment basis changes
+and descending by degree at most $e$ proves \NR{}.
+
+Restrict to representatives for bounded central quotients. For $\PGL_n$ use its own split Borel.
+This completes parts (2) and (3) of Theorem~\ref{thm:nr}. In cross characteristic the transported
+translations need not lie in $U_n$, as swapping the first two coordinates in $G_3$ sends $V_2$ to a
+lower root subgroup.
+
+\section{Ordinary tables of split simple groups}\label{sec:11}
+
+\subsection{Regular blocks and non-rigidity}\label{sec:11.1}
+
+For $G_n$, rational canonical form gives $M\asymp_n q^n$ by counting monic polynomials with nonzero
+constant and the bounded choices of partitions. Sections 3 and 4 give \NR{} over $\C$. For integral
+reductions one may keep only regular labels and regular semisimple columns and apply \eqref{eq:4.1},
+using no Schur denominators. We give a uniform argument for all the simple root data in
+Theorem~\ref{thm:tables}.
+
+Let $\mathbf G$ be split connected simple of absolute rank $r$, with the ordinary $q$-Frobenius. Use
+the classical parametrization of rational maximal tori by conjugacy classes $[w]$ in the Weyl group
+$W$, with rational Weyl group $C_W(w)$ and rational torus $T_w$ of order
+$|\det(qI-w)|=q^r+O(q^{r-1})$. Its dual is a lattice quotient by $q w-I$ up to convention, so has at
+most $r$ cyclic factors. We recall why the errors in using general position are small. For any fixed
+nonzero lattice vector $v$, the order of its image in such a quotient is $\gg q$ by choosing a
+$W$-invariant norm, since a nonzero vector $(q w-I)u$ has norm at least $(q-1)\|u\|$. Thus the fixed
+elements of a nonidentity $h\in C_W(w)$ have index $\gg q$, by applying this to $(h-I)v\ne0$. The
+dual fixed count is the same by kernel-cokernel equality on a finite abelian group. The condition
+$\alpha(t)=1$ for a root likewise loses a power of $q$. Discard these exceptional points on the two
+sides.
+
+A retained point $t$ has connected algebraic centralizer equal to its torus by the root test. Any
+rational element centralizing $t$ normalizes this torus, and the freeness test then forces it to lie
+in $T_w$. The distinction matters when the full algebraic centralizer can be disconnected.
+Uniqueness of the maximal torus containing $t$ identifies each free orbit with one column.
+
+For the rows we use the original theorems of Deligne and Lusztig. By \cite[Theorem~6.8]{DL} the
+self-inner product of $R_{T_w}^\theta$ is the order of the rational Weyl stabilizer of $\theta$, and
+inequivalent pairs give orthogonal characters. Thus each general-position orbit gives one
+irreducible up to sign, with the sign specified by \cite[Proposition~7.4]{DL}. On a retained column
+the character formula \cite[Theorem~4.2 and (4.2.1)]{DL} has a torus as connected centralizer. Its
+Green function at the identity is one. Conjugators can occur only for the same rational torus type,
+in which case the denominator cancels the torus multiplicity. The surviving entry is therefore, up
+to the row sign,
+\[
+                         \sum_{h\in C_W(w)}\theta(ht).
+\]
+Compare the regular blocks of Nam and Pusk\'as~\cite[Lemmas~2.4.1--2.4.2 and Proposition~2.4.3]{NP}.
+The direct use of \cite{DL} here avoids imposing the additional hypotheses in \cite[\S2.1]{NP} on
+the center, the derived group or the characteristic.
+
+On each side the number of retained labels is $q^r+O(q^{r-1})$, since $\sum_{[w]}1/|C_W(w)|=1$. The
+class number is at most $q^r+68q^{r-1}$ by Fulman and Guralnick~\cite[Theorem~1.1(2)]{FG}. Hence the
+discarded rows and columns cost $O(q^{r-1})$ in rank. The remaining blocks are bounded sums of
+restrictions of abelian tables. In particular this argument requires no division by $|W|$.
+
+For large $q$ the center of the rational group is contained in the algebraic center. Indeed a
+rational central element lies in the split torus by centralizing a free regular split point, and
+commuting with each rational root subgroup forces every root to take value one on it. Such elements
+belong to every maximal torus. The group of rational central elements has bounded order, since the
+root lattice has bounded index in the character lattice. For a central quotient of bounded kernel
+$Z'$ keep the rows trivial on $Z'$ and take one column per central orbit. The table order drops by
+at most $|Z'|$ since each conjugacy class downstairs lifts to at most that many classes. This
+includes $\PSL_n$. The algebraic group $\PGL_n$ is itself split simple with rational points the
+usual quotient of $\GL_n$ (scalar Hilbert 90). For a finite-field reduction, roots in the retained
+torus tables may live in a larger field even if the final entries do not. We address that point
+explicitly.
+
+Let $K$ have cardinality $b$ and characteristic $\ell$. Suppose all reduced ordinary entries lie in
+$K$. In the group whose table is being reduced, every $\ell'$ element $t$ is conjugate to $t^b$. To
+see this take $C=\langle t\rangle$, let $P$ be a Sylow $\ell$-subgroup of the centralizer, and
+induce all linear characters of $C$ extended trivially to $C\times P$. Their values at $t$ equal the
+sums of those characters over the conjugates in $C$ times $|C_G(t)|/(|C||P|)$, a unit modulo $\ell$.
+The same holds for $t^b$. These induced characters are ordinary character combinations, so reduction
+makes the two columns equal by Frobenius. The cyclic Fourier matrix on $C$ is invertible after
+reduction. Hence the two sets in $C$ coincide.
+
+Apply this to the image of an $\ell'$ torus point $x$ of maximal $\ell'$ order. Upstairs $x^b$ is
+conjugate to $zx$ for some $z\in Z'$ (use $Z'=1$ without a quotient). Semisimple conjugacy in an
+algebraic torus is Weyl conjugacy, so $x^b$ is obtained by a Weyl action and a central factor.
+Iterating $|W|$ times gives $x^{b^{|W|}-1}\in Z'$. This also works for $G_n$ with its permutation
+Weyl group. The prime-to-$\ell$ exponent of the torus thus divides $|Z'|(b^{|W|}-1)$. Put
+$m=|Z'|_{\ell'}$, $a=b^{|W|}$. The geometric sum and Euler's theorem give $m(a-1)\mid
+a^{m\varphi(m)}-1$, so a bounded extension contains all required roots. Cyclic tables with repeated
+roots still obey the cyclic estimate by the binomial identity, without using an inverse. Descend by
+\sect{3}. This proves the remaining assertion of Theorem~\ref{thm:nr}(1).
+
+\subsection{Recovering the torus transform by interpolation}\label{sec:11.2}
+
+We prove the ordinary-table lower bound at order $M$ for the groups of \sect{11.1}, including
+rational central quotients. For a cyclic group with the involution $x\mapsto-x$, the observed entry
+would be $\theta(x)+\theta(-x)$. Replacing $\theta$ by $\theta\gamma$ supplies a second equation
+whose coefficients are $\gamma(x),\gamma(-x)$. The key is that the coefficients depend on the
+\emph{column alone}. They can be inserted before the transform even though its outputs have already
+summed over columns. The following argument works for actions of groups of bounded order. For
+comparison, symmetrized Fourier transforms themselves are classical, as in Klimyk and
+Patera~\cite{KP}.
+
+\begin{interpolation}
+Let $A$ be an abelian group of order $a\asymp q^r$ generated by at most $r$ elements, and let a
+group $W$ of bounded order act by automorphisms. Suppose a circuit of size $L$ supplies
+\begin{equation}\label{eq:11.1}
+ S_{\theta,x}=\sum_{w\in W}\theta(wx),\qquad \theta\in B\subset\widehat A,\quad x\in C\subset A ,
+\end{equation}
+where the excluded fractions on each side are $O(1/q)$. Then the \emph{entire} character table of
+$A$ has a circuit of size $O(L+a)$, with constants depending only on the fixed parameters.
+\end{interpolation}
+
+\begin{proof}
+Use multiplicative notation. Choose generators $\gamma_1,\ldots,\gamma_r$ of $\widehat A$, padding
+by the trivial character if necessary. Let $\Gamma$ consist of all monomials in them of total degree
+at most $|W|-1$. For each $x\in C$ there are coefficients $c_\gamma(x)$ with
+\[
+ \sum_{\gamma\in\Gamma}c_\gamma(x)\gamma(y)
+    =\frac{[y=x]}{|\operatorname{Stab}_W(x)|}\qquad(y\in Wx).
+\]
+Indeed for each distinct $y\in Wx\setminus\{x\}$ choose an index $i$ separating $x,y$. Multiply the
+factors $(\gamma_i(\,\cdot\,)-\gamma_i(y))/(\gamma_i(x)-\gamma_i(y))$ and divide by the stabilizer
+size. Expand and combine repeated monomials. This is constant-size interpolation even when the
+coordinates vary with $x$.
+
+Put $B_0=\{\theta:\theta\Gamma\subset B\}$. It still misses only an $O(1/q)$ fraction by the union
+bound. For $\theta\in B_0$, $x\in C$,
+\begin{equation}\label{eq:11.2}
+ \sum_{\gamma\in\Gamma} S_{\theta\gamma,x}\,c_\gamma(x)=\theta(x).
+\end{equation}
+Use one copy of \eqref{eq:11.1} per $\gamma$, scaling its inputs first and selecting shifted rows
+afterward. Thus the Fourier submatrix on $B_0\times C$ costs $O(L+a)$.
+
+To cover $\widehat A$ choose $r+1$ independent uniform translates of $B_0$. The expected number of
+uncovered rows is at most $a\,O(1/q)^{r+1}=O(1/q)<1$ for large $q$. Choose a covering family and do
+the same for $C$. Partition each side by assigning each label to its first covering translate. On a
+resulting rectangle choose $\xi,t$ taking the two parts into $B_0,C$ by multiplication. Since
+\[
+ (\theta\xi)(xt)=\theta(x)\theta(t)\xi(x)\xi(t),
+\]
+the extra factors are removable row and column scalings. Use zero padding and selection for each
+rectangle, adding contributions across column parts. The number of calls is bounded, which proves
+the lemma.
+\end{proof}
+
+\lead{Application via the principal series}
+Here only the split torus is needed. Write $H$ for the rational group before taking a central
+quotient and $P_0=TU$ for a split Borel subgroup, with $T$ its rational torus. Put $W=N_H(T)/T$ for
+the rational Weyl group (for sufficiently large $q$), $Z'$ for the central subgroup being divided
+out and $A=T/Z'$. By \sect{11.1}, $Z'\subset T$ and $W$ fixes it pointwise. Since
+$T\simeq(F^\times)^r$ we have $a\asymp q^r\asymp M$. Use for $B$ the characters of $A$ whose
+inflations to $T$ have trivial Weyl stabilizer. The excluded number is $O(q^{r-1})$ even before
+imposing triviality on $Z'$. Take for $C$ those cosets in $A$ whose lifts pass both the regularity
+and freeness tests in \sect{11.1}. At most $O(q^{r-1})$ points are excluded on this side too, by
+boundedness of $|Z'|$.
+
+Inflate $\theta\in B$ further to $P_0$, trivially on $U$. Its induction to $H$ is irreducible, with
+one row per dual orbit. Indeed the double-coset inner-product formula for two such inductions counts
+the $w\in W$ matching the characters. By Bruhat decomposition the intersections are $T(U\cap\dot w
+U\dot w^{-1})$, so agreement on $T$ suffices. In particular the self inner product is one. The
+central character is trivial on $Z'$ since every induced coset line has that scalar action. Thus the
+row descends to the quotient.
+
+For a lift $t$ of $x\in C$, the fixed flags in $H/P_0$ are exactly $\dot wP_0$ for $w\in W$. In the
+cell $u\dot wP_0$, $u\in U\cap\dot w U^-\dot w^{-1}$ is unique, with $U^-$ the opposite unipotent
+subgroup. Left multiplication by $t$ sends $u$ to $tut^{-1}$. A fixed flag therefore requires $u=1$
+since $C_H(t)=T$. Summing the eigenvalues $\theta(\dot w^{-1}t\dot w)$ on these lines gives
+\eqref{eq:11.1}. Two retained lifts are conjugate downstairs exactly when one is Weyl conjugate to a
+central translate of the other, by uniqueness of their maximal tori. Sum the inputs over repeated
+class labels, use the given table, and copy the rows over their dual orbits. These operations have
+linear total support and work even if a coset has a Weyl stabilizer. Formula \eqref{eq:4.2} allows
+the reduction to start with the inverse as well.
+
+By the lemma a circuit of size $L$ for either direction gives the abelian transform of order $a$ in
+$O(L+M)$ operations. Apply \cite[Theorem~1.1]{O} with a single block. This proves the claimed
+$\Omega(M\sqrt{\log M})$ lower bound, completing Theorems~\ref{thm:main} and~\ref{thm:tables}.
+Outside the four type A families we have proved a table lower bound and \NR{}. The regular-block
+calculation alone does not give an exact near-linear upper bound on the exceptional rows and
+columns.
+
+\section{Finite checks and their scope}\label{sec:12}
+
+The companion programs use exact arithmetic to test finite instances of the reductions. Some
+comparisons take place in splitting fields of positive characteristic, and some use seeded samples.
+The asymptotic arguments are analytic. In particular the programs neither evaluate a spectral price
+nor construct all the intertwiners in the general circuit.
+
+\lead{Character and model calculations}
+For $G_3$ the following are the parameters for the Green tables and the open-cell residual
+measurements. The splitting primes are used for exact modular comparisons.
+\[
+\begin{array}{@{}rrrrrr@{}}
+\toprule
+q&\text{Prime}& k(G_3)&\text{Open order}&\text{Residual rank}&\text{Budget}\\
+\midrule
+2&43&6&1&1&6\\
+3&313&24&8&8&30\\
+4&631&60&27&26&78\\
+5&11161&120&64&56&140\\
+\bottomrule
+\end{array}
+\]
+The checks cover orthogonality, norms on determinant restriction, compressed projection sums for one
+class input, compatible monomial products and inverse pairings on standardized paths up to
+transposition. For $q=4$ the splitting parents have degrees $105,45,45$. The determinant-slice size
+check in the path calculation is imposed only when $\gcd(q-1,3)=1$. The budgets in the last column
+exceed the corresponding orders. These residuals are measurements only, as are the analogous slice
+comparisons.
+
+A smaller dimension gives a nonvacuous check of \eqref{eq:8.2}. For $G_2$ take $q\in\{11,13\}$,
+$\ell\in\{2,3\}$ and input and multiplier determinants $D,Z\in\{1,2\}$. Put $E=DZ$ and
+$r(D)=\#\{x\in F:x^2=D\}$. On open inputs there is one Steinberg twist direction, one deficient dual
+direction per torus and one nonscalar Jordan column per repeated root on each exterior side. In the
+augmentation-zero coordinates the rank budget is
+\[
+       (q-1)\bigl(3+r(D)+r(E)\bigr)<(q-1)^2 .
+\]
+With one seeded symbol in each of the 16 cases, the difference from direct multiplication met this
+bound. Replacing the approximation by zero failed in every case. For the $D_3$-orbit indicator of
+$I+E_{21}+E_{32}$, omitting the transport changed $7,15,24$ coordinates at
+$(q,\ell)=(3,2),(4,3),(5,2)$, respectively. At $q=4$ the two compatible slices had sizes $18$ and
+$15$.
+
+Further checks include $1{,}440$ linked changes of basis through dimension nine, orbit coverage of
+all $20{,}160$ elements of $\GL_4(\F_2)$, and branching multiplicities and dimension counts for
+$56{,}408$ ordered pairs. Other finite calculations concern section phases, additive coordinates,
+$U_3$ moments and selected symplectic products.
+
+\lead{Basis changes and split tables}
+On $\mathfrak S_3\times C_4$ the two products in the inverse formula \eqref{eq:7.2} were checked in
+nonorthogonal bases over the Gaussian integers after combining the normalizations. Omitting either
+permutation or using the adjoint failed. For $G_3$ at $q=3,4,5$ the free scalar orbits on
+nonzero-trace classes gave $7,16,24$ blocks of lengths $2,3,4$, respectively. Both parities of the
+cyclic phase were tested.
+
+At $q=3,4,5,7$ simultaneous class-sum eigencharacters give the $S_2$ tables independently of the
+two-torus calculation for $G_2$. Equal distribution of the parent rows missed $16,0,16,16$ entries,
+all in the doubly split rectangle. The repair uses the independently computed entries. The tests
+check the location of the corrections and both projective quotients. They supply no general
+procedure for generating the correction constants.
+
+\lead{Orbit sums and incidence}
+The interpolation in \eqref{eq:11.2} recovered full matrices of orders $16,12,300,324$ in types
+$A_1,A_2$, including central quotients. Omitting the shifted rows or endpoint scalings failed in
+every example. A quotient with a nontrivial stabilizer also required the stabilizer factor. Greedy
+covers in these small examples can use more than $r+1$ shifts. For the split torus of
+$\PSL_3(\F_{487})$ three specified translates covered all $78{,}732$ labels on either side, and each
+pair missed labels. This last calculation tests only coverage.
+
+At $n=2$ the determinant masks retained $12$, $60$ and $168$ points for $q=3,5,7$. At $n=3$ the
+counts were $20{,}160$ and $1{,}876{,}896$ for $q=4,7$. The checks include the full projective Gram
+matrices at $n=2$ and representative diagonal and off-diagonal counts at $n=3$. Unequal densities,
+contragredient shears and the bias caused by centering were tested separately. The cyclic
+description of projective planes was checked at $q=2,3,4,5,7$.
+
+\lead{Complementary projections and time copies}
+For $q=2,3,4,5$ and $d=1,2$, the checks evaluate the local changes in \eqref{eq:7.6} by grouping the
+phase sums after clearing their common normalization. Both relations were enumerated in all eight
+chambers for those parameters and for $(q,d)=(2,7)$. Repeated input pairs and the degenerate zero
+control failed. In each of the fields $\F_p[T]/(T^p-T-1)$ for $p=2,3,5,7$, the program decoded 112
+seeded words in all eight chambers, including $36,18,16,16$ zero controls, respectively. Frobenius
+translates a root by one, explaining the degree $p$. The estimates involving entropy and the
+spectral margin were checked by rational inequalities.
+
+The tests for Appendix~\ref{sec:A} include chart entries and differences at $q=3,4,5,7,11$, four
+small sphere matchings and selected calculations at $q=25,49$. For $\F_4$ they include the
+six-factor product, a dense rank-one perturbation and an incorrect adjoint as a negative control.
+The time-expansion rank comparisons use partial-sum circuits with one to five time copies modulo
+$1009$. The general closure statement in \sect{7.7} is the external lemma cited there.
+
+\appendix
+\section{Alternative lower bounds in restricted ranges}\label{sec:A}
+
+The uniform proof uses a result on dependent tensor relations. We record which conclusions survive
+using just the abelian circuit and rectangle theorems, and how the dense-error \emph{circuit}
+theorem gives a second proof of the bounded-characteristic transfer.
+
+\subsection{Fixed characteristic with a small rank error}\label{sec:A.1}
+
+For $\PGL_n$ use the last paragraph of \sect{7.5} and the completion $R'$ of \sect{7.6}. Then
+$\rank(T-R')\le(2n+1)h/q$. The same applies to both special groups whenever $\gcd(n,q-1)=1$. Here
+$p$ is fixed. We describe operations in frequency $s$ without transforming that coordinate.
+Translations and Frobenius permutations of $s$ are monomial in physical coordinates by additive
+duality. Thus $F_s^*F_{s^p}$ and $F_s^*F_{s+1}$ are available by conjugating $R'$ and composing with
+its adjoint. For $s\ne0,-1$ these permute visible vectors by scalars $r=s^{p-1}$ and $1+1/s$
+respectively. Indeed $(F_s^*F_t)_{y,x}=[sy=tx]$. With $M_a$ denoting scaling and $T_z$ translation
+on the first visible axis, $M_a T_1 M_a^{-1}T_{-1}=T_{a-1}$, so $a=1+1/s$ yields translation by
+$1/s$. The scaling can operate on all visible vector axes since it is undone. For Frobenius on
+frequency labels use the dual permutation on the physical axis.
+
+For a permutation $P$ we pull back a diagonal $D$ as $P^*DP$. We synthesize the diagonal
+$\psi(s^2u_1u_2)$. Allow two extra visible field coordinates $x,y$ with arbitrary inputs, repeating
+every operation $q^2$ times. For $p=2$ pull $\psi(u_1u_2)$ back by the first scaling. For odd $p$,
+conjugating $y\gets y+u_1$ by scaling $u$, adding and unscaling gives $y\gets y+ru_1$. Take the
+ratio of $\psi(x^{p-3}yu_2/(p-3)!)$ after and before this shear. Apply $p-3$ multiplicative
+differences in $x$ of step $1/s$ (swap the translation onto $x$). For $j=p-3$, the $j$th forward
+difference of $x^j$ at step $1/s$ is $j!s^{-j}$, and $j!$ is invertible, including $j=0$ for $p=3$.
+The phase is therefore the required one since $r s^{3-p}=s^2$. The extra coordinates can start at
+arbitrary values and are returned unchanged. Pullbacks and ratios use permutations, diagonals and
+adjoints.
+
+Conjugating this diagonal by $F_s$ on the input and $F_s^*$ on the output cancels $s$ by changing
+summation variables. On the first two coordinates the result has entries
+$q^{-1}\psi(-(z_1-w_1)(z_2-w_2))$ at output $z$, input $w$, by orthogonality. This is a Fourier
+matrix up to diagonals and a swap. The other coordinates carry identity. On good frequencies this
+target no longer depends on $s$, so when extended identically to every frequency it carries the
+identity on the physical scalar coordinate as well. With $H=hq^2$, the two exceptional frequencies
+and all replacements of $R'$ by actual circuits cost rank $O_{n,p}(H/q)$ by telescoping. We replace
+each adjoint by the adjoint of the implemented map and charge the rank loss for the complete
+product. The expanded word has length bounded in terms of $p$. On each of the two exceptional
+frequencies the ideal word stays unitary, and the difference from the desired batch there has rank
+at most the dimension of the two sectors. The resulting batch of order-$q^2$ transforms therefore
+has a circuit up to this rank of size $O_p(q^2(L+N))$, where $L$ is the given circuit size.
+\cite[Theorem~1.2]{O} allows a fixed positive fraction of error rank for the whole batch. This
+yields $L=\Omega_{n,p}(h\sqrt{\log q})$, uniformly for bounded $p$.
+
+\subsection{Bounded characteristic without the determinant restriction}\label{sec:A.2}
+
+Here use \cite[Theorem~A, (1.1)--(1.3)]{G} in place of the rank-error lower bound. For a direct sum
+$D$ of $J$ unitary abelian transforms of common order $b\ge2$ (either direction, groups possibly
+different), put $H=Jb$, $m_1=\log_2 b$. For complex $M$ of order $H$, use the entire $b$-by-$H$
+block rows and set
+\[
+ f_i=\frac{|\langle D_i,M_i\rangle_F|^2}{b\|M_i\|_F^2},
+ \qquad \mathcal F=J^{-1}\sum_i f_i ,
+\]
+with zero assigned to a zero row block. For all sufficiently large $b$, uniformly in $J$ and the
+groups, $\mathcal F\ge 2^{-\sqrt{m_1}/32}$ implies at least $2^{-104}\mathcal F H\sqrt{m_1}$ binary
+states in the complex model with a unique solution. An acyclic binary circuit is included. We use
+the acyclic case without additional corrections. Minimizing $\|D_i-cM_i\|_F^2$ gives $b(1-f_i)$, so
+error at most $\sqrt H/2$ implies $\mathcal F\ge3/4$ even with leakage between blocks.
+
+Apply \sect{7.5} to either special group. It gives $\|B-R'\|_F/\sqrt h\le\eta+2/\sqrt q$ and
+$\|B\|_{\rm op}\le1/\kappa$. In the word of \sect{A.1} expand all conjugations and ratios using
+adjoints first. Substitute $B$ and $B^*$, tensoring with $I_{q^2}$ as required. For $t$ occurrences
+of the transform and its adjoint, telescoping the \emph{complete} product bounds its relative
+Frobenius error by
+\[
+ t\max(1,1/\kappa)^{t-1}(\eta+2/\sqrt q).
+\]
+Indeed the ideal factors have norm one, and each replacement has the displayed operator-norm bound
+or is an unchanged unitary. The implementation of $B^*$ reverses the whole circuit, exchanging
+restrictions with zero padding. No inverse of an approximation occurs. Only the ideal word must
+preserve the hidden frequency. The two bad frequencies of that word add at most $2\sqrt{2/q}$
+relative error by unitarity. Choose $\eta=\eta(n,p)$ sufficiently small, then $q$ large, so the sum
+is at most $1/2$. Include the two final phases and the swap. For $J=h$ and $b=q^2$,
+\cite[Theorem~A]{G} gives $\Omega(H\sqrt{\log q})$ gates against cost $O_{n,p}(q^2(L+h))$. Division
+by $q^2$ proves the lower bound with a constant depending on $n,p$, uniform for bounded $p$ by
+taking the worst of finitely many constants.
+
+\subsection{Bounded extension degree with a small rank error}\label{sec:A.3}
+
+For $\PGL_n$ and for the two special groups with $\gcd(n,q-1)=1$, let $e\le B_0$ for fixed $B_0$, so
+$p$ tends to infinity. Here the only recent inputs are \cite[Theorems~2.1--2.2 and Lemma~3.3]{O}.
+Use its spectral system and the notation of \sect{7.6}, with $l=C/\sqrt{\log_2 h}$ for a fixed
+$C>0$.
+
+The rectangle price of $R'$ is at least
+\begin{equation}\label{eq:A.1}
+ \Delta(\log_2 q-3e)+2\delta d\log_2 q.
+\end{equation}
+Apply local additive transforms to the four scalar labels. Indeed
+$R'_{(a,u),(b,v)}=q^{-1}\sum_s\psi(s(b-a))(F'_s)_{u,v}$, with $F'_0=I$ and $F'_s=F_s$ elsewhere.
+Using positive signs on the left and negative on the right forces $i+j=k+t=s$ for the four
+frequencies, leaving $(F'_s)_{u,v}$ up to common scaling. In the $b$-fold tensor power restrict the
+four labels to $x,y,3z,-w$ with $x,y,z,w$ in one set of vectors in $F^b$. In prime coordinates
+choose each digit in $[1,\lfloor p/4\rfloor]$ and retain a most populous sphere of constant integer
+squared norm. Its size is at least $(p/8)^{eb}/(1+ebp^2)$. Then $x+y+w=3z$ has no carries modulo $p$
+and strict convexity forces equality of all four vectors. All component sums $2x_i$ are nonzero.
+This leaves a direct sum indexed at all four sites, each summand a character table of order $q^{db}$
+up to local maps. The character-table price is $2\delta db\log_2 q$. Divide by $b$ and let
+$b\to\infty$.
+
+Choose $C$ so $C^2d/(2(d+1))>3B_0+5$. The excess over $\Delta\log_2 h$ is at least
+\[
+ \frac{C^2d}{(d+1)(1+\sqrt{1+l^2})}-3e\Delta ,
+\]
+eventually greater than $3\Delta$. Thus this one system gives value $>8h$ for $R'$. Apply \sect{7.7}
+with $j=\lceil1/l\rceil$, $\beta=2^{-2C^2-4}$ and $r\le (2n+1)h/q$. This yields
+$\Omega_{n,B_0}(h\sqrt{\log h})$ gates. The cost $3e\Delta$ in this argument comes from restricting
+the scalar labels in each prime-field coordinate. Formula \eqref{eq:7.7} avoids that restriction
+entirely.
+
+\section*{Author contributions and use of AI}
+\phantomsection
+\addcontentsline{toc}{section}{Author contributions and use of AI}
+This work was carried out with AI assistance from Antigravity and Codex for literature synthesis, proof exploration, computational verification, and manuscript preparation. All mathematical statements, proofs, and computations were independently audited and verified by the authors, who take full responsibility for the content.
+
+\begingroup
+\small
+\begin{thebibliography}{BPSGO}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+
+\bibitem[AW]{AW}
+J. Alman and R. Williams.
+\doi{10.1145/3055399.3055484}{Probabilistic rank and matrix rigidity}.
+In \emph{Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing}, 641--652, 2017.
+
+\bibitem[BPSGO]{BPSGO}
+C. Bruinsma, P. M. Posta, J. Stokvis, D. Grinko and M. Ozols.
+Quantum Fourier transform toolbox. \arxiv{2608.28573}, 2026.
+
+\bibitem[C]{Carter}
+R. W. Carter. \emph{Simple Groups of Lie Type}.
+Pure and Applied Mathematics 28. Wiley, London, 1972.
+
+\bibitem[Co]{Conrad}
+B. Conrad. \href{https://math.stanford.edu/~conrad/249BW16Page/handouts/bruhat.pdf}{Geometric Bruhat decomposition}. Math 249B, lecture notes, 2016.
+
+\bibitem[DL]{DL}
+P. Deligne and G. Lusztig.
+\doi{10.2307/1971021}{Representations of reductive groups over finite fields}.
+\emph{Ann. of Math.} (2) \textbf{103} (1976), no.~1, 103--161.
+
+\bibitem[DvL]{DvL}
+Z. Dvir and A. Liu.
+\doi{10.4086/toc.2020.v016a020}{Fourier and circulant matrices are not rigid}.
+\emph{Theory Comput.} \textbf{16} (2020), article 20, 1--48.
+
+\bibitem[FG]{FG}
+J. Fulman and R. Guralnick.
+\doi{10.1090/S0002-9947-2012-05427-4}{Bounds on the number and sizes of conjugacy classes in finite
+Chevalley groups with applications to derangements}.
+\emph{Trans. Amer. Math. Soc.} \textbf{364} (2012), no.~6, 3023--3070.
+
+\bibitem[G]{G}
+M. Gladden. \href{https://hexagonmath.org/pdf/2612.08182v2}{Linear circuits for Fourier transforms with dense error}. Hexagon 2612.08182, 2026.
+
+\bibitem[Gr]{Green}
+J. A. Green.
+\doi{10.1090/S0002-9947-1955-0072878-2}{The characters of the finite general linear groups}.
+\emph{Trans. Amer. Math. Soc.} \textbf{80} (1955), no.~2, 402--447.
+
+\bibitem[HU]{HU}
+C. C.-Y. Hsu and C. Umans.
+\doi{10.1145/3301313}{A new algorithm for fast generalized DFTs}.
+\emph{ACM Trans. Algorithms} \textbf{16} (2020), no.~1, article 4, 1--20.
+
+\bibitem[K]{Kivva}
+B. Kivva.
+\doi{10.4230/LIPIcs.MFCS.2021.68}{Improved upper bounds for the rigidity of Kronecker products}.
+In \emph{46th International Symposium on Mathematical Foundations of Computer Science}, LIPIcs
+\textbf{202} (2021), article 68, 1--18.
+
+\bibitem[KP]{KP}
+A. Klimyk and J. Patera.
+\doi{10.3842/SIGMA.2006.006}{Orbit functions}.
+\emph{SIGMA} \textbf{2} (2006), paper 006.
+
+\bibitem[LR]{LR}
+J. D. Lafferty and D. Rockmore.
+\doi{10.1080/10586458.1992.10504252}{Fast Fourier analysis for $\SL_2$ over a finite field and
+related numerical experiments}.
+\emph{Experiment. Math.} \textbf{1} (1992), no.~2, 115--139.
+
+\bibitem[M]{Mac}
+I. G. Macdonald. \emph{Symmetric Functions and Hall Polynomials}, second ed.
+Oxford Mathematical Monographs. Clarendon Press, Oxford, 1995.
+
+\bibitem[MRW]{MRW}
+D. Maslen, D. N. Rockmore and S. Wolff.
+Separation of variables and the computation of Fourier transforms on finite groups, II. \arxiv{1512.02445}, 2015.
+
+\bibitem[NP]{NP}
+G. Nam and A. Pusk\'as.
+The sparsity of character tables over finite reductive groups and its additive analogue.
+\arxiv{2512.05773}, 2025.
+
+\bibitem[O]{O}
+OpenAI. \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{The logarithmic exponent of finite Fourier transforms}. Preprint, November 24, 2026.
+
+\bibitem[ATG]{ATG}
+OpenAI. \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}. Preprint, December 2026.
+
+\bibitem[PWZ]{PWZ}
+R. Pink, T. Wedhorn and P. Ziegler.
+\doi{10.4171/DM/332}{Algebraic zip data}.
+\emph{Doc. Math.} \textbf{16} (2011), 253--300.
+
+\bibitem[Q]{Qu}
+X. Qu. On explicit computation of Curtis homomorphisms for $\GL(n,\F_q)$.
+\arxiv{2209.03389}, 2022.
+
+\bibitem[S]{Sadhu}
+A. Sadhu. \href{https://github.com/Alphoenixx/preprints/blob/7f9858dafaea3228fb46eae380836b591cd6d0c2/preprints/An-Efficient-Quantum-Fourier-Transform-over-Finite-General-Linear-Groups-December-25-2026/paper.pdf}{An efficient quantum Fourier transform over finite general linear groups}. Preprint, December 25, 2026, revised December 26, 2026.
+
+\bibitem[U]{Umans}
+C. Umans.
+\doi{10.1137/20M1316342}{Fast generalized DFTs for all finite groups}.
+\emph{SIAM J. Comput.} \textbf{54} (2025), no.~4, FOCS19-398--FOCS19-419.
+
+\bibitem[Y]{Yang}
+M. Yang. \href{https://math.mit.edu/research/highschool/primes/materials/2023/Yang.pdf}{Rigidity and rank of group-circulant matrices}. PRIMES research paper, 2023.
+
+\bibitem[Z1]{Z1}
+E. Zelingher.
+\doi{10.1016/j.aim.2023.109314}{On values of the Bessel function for generic representations of
+finite general linear groups}.
+\emph{Adv. Math.} \textbf{434} (2023), article 109314.
+
+\bibitem[Z2]{Z2}
+E. Zelingher.
+\doi{10.1112/jlms.70619}{On exotic matrix exponential sums and Bessel--Speh functions}.
+\emph{J. Lond. Math. Soc.} (2) \textbf{114} (2026), no.~1, article e70619.
+
+\end{thebibliography}
+\endgroup
+\end{document}
