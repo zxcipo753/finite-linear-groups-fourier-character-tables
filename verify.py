@@ -9,6 +9,9 @@ from pathlib import Path
 from random import Random
 from subprocess import run, STDOUT, PIPE
 from time import perf_counter
+# Isolated mode omits the script directory. Load the bundled modules explicitly.
+if sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from corner import rank
 
 

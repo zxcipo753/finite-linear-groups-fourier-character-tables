@@ -4,9 +4,9 @@ Qian Peng and Peiwei Wu · December 26, 2026
 
 [Manuscript](main.pdf) · [LaTeX source](main.tex) · [Lean 4 companion](finite-linear-fft-lean4-l94.tar.xz) · [Citation](CITATION.cff) · [MIT license](LICENSE)
 
-[Zenodo concept DOI 10.5281/zenodo.25664058](https://doi.org/10.5281/zenodo.25664058) · [SHA-256 checksums](SHA256SUMS.txt)
+[Published source edition on Zenodo](https://doi.org/10.5281/zenodo.25667492) · [SHA-256 checksums](SHA256SUMS.txt)
 
-For fixed dimension and arbitrary prime powers, the full transforms and ordinary character tables of GL, SL, PGL and PSL have logarithmic exponent 1/2 in both directions. The upper bounds use constructed unitary bases. The lower bounds allow independent similarities in each irreducible representation. Section 2 identifies the external circuit theorems and discusses prior work.
+For fixed dimension and arbitrary prime powers, the full transforms and ordinary character tables of GL, SL, PGL and PSL have logarithmic exponent 1/2 in both directions. The upper bounds use constructed unitary bases. The lower bounds allow independent similarities in each irreducible representation. Section 2 identifies the external circuit theorems and discusses prior work. Section 7.4 explains the additional rate obtained from a separate cyclic algorithm. Section 7.7 extends the restricted incidence lower bound to every fixed relative Frobenius error below one.
 
 ## Formalization
 
@@ -26,14 +26,14 @@ tar -xJf finite-linear-fft-lean4-l94.tar.xz
 (cd LEAN_BUNDLE && shasum -a 256 -c SHA256SUMS)
 ```
 
-Inside `LEAN_BUNDLE`, `SCOPE.md` maps the results to the paper, `logs/statements.log` gives the signatures and `verification.json` records the four checks. The manuscript hash in that record and in `logs/inputs.sha256` identifies the original source used for verification. The theorem statements and proofs are unchanged. The top-level checksums identify the files distributed here.
+Inside `LEAN_BUNDLE`, `SCOPE.md` maps the results to the paper, `logs/statements.log` gives the signatures and `verification.json` records the four checks. The manuscript hash in that record and in `logs/inputs.sha256` identifies the original source used for verification. The five main theorem statements are unchanged. The additional cyclic estimate and the relative-error consequence are analytic and lie outside the archived proofs. The finite-check driver now locates its sibling modules in isolated Python mode. The top-level checksums identify the files distributed here.
 
 ## Reproduce the finite checks
 
 Run from this directory with Python 3.8 or later, the standard library and assertions enabled.
 
 ```sh
-OMP_NUM_THREADS=1 python3 -B -s verify.py
+python3 -I -B verify.py
 ```
 
 The driver compares two modular rank computations in 168 cases, then runs 17 modules in isolated subprocesses with up to four workers. A successful run exits with status 0 and ends with `ALL EXACT TESTS PASSED`.

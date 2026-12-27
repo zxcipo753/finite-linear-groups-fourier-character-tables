@@ -58,24 +58,27 @@
 
 \title{\LARGE\bfseries Fourier Transforms and Character Tables of\\[3pt]
   Finite Linear Groups in Fixed Dimension}
-\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}} \and Peiwei Wu}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
 \date{December 26, 2026}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-For fixed $n\ge2$, we determine the logarithmic exponent of the full complex Fourier transform and
-the ordinary character table of $\GL_n(\F_q)$, $\SL_n(\F_q)$ and their projective quotients. In
-either direction, at matrix order $X$, the optimal exact nonuniform linear circuit size is $X(\log
-X)^{1/2+o(1)}$ as $q$ ranges over prime powers. For the full transform we construct unitary bases
-for the upper bound. The lower bound holds under arbitrary independent similarities in the
-irreducible representations. We reduce all coordinates to abelian transforms of total order $O_n(X)$
-and linear maps of total support $O_n(X)$. For groups with bounded center, trace-zero convolution
-leads to point--hyperplane incidence. We prove the same exponent for incidence in every fixed
-projective dimension at least two, even after arbitrary positive-density restrictions on both sides.
-Interpolation in the principal series gives a table lower bound for split simple groups of fixed
-root datum and their central quotients. We also obtain sparse-plus-low-rank decompositions for
-invariant convolution and ordinary tables.
+For fixed $n\ge2$, the full Fourier transform and ordinary character table of
+$\GL_n(\F_q)$, $\SL_n(\F_q)$, $\PGL_n(\F_q)$ and $\PSL_n(\F_q)$ have optimal exact
+nonuniform complex linear circuit size $X(\log X)^{1/2+o(1)}$ in either direction,
+where $X$ is the matrix order and $q$ grows through prime powers.
+For the full transform we optimize over bases. One unitary choice suffices in both
+directions, while the lower bounds allow arbitrary independent similarities.
+We use abelian transforms of total order $O_n(X)$ and sparse maps with $O_n(X)$
+nonzero entries in total.
+For the three families with bounded center, trace-zero convolution leads to point--hyperplane incidence.
+In every fixed projective dimension at least two, the incidence lower bound survives
+arbitrary positive-density restrictions on both sides and any fixed relative
+Frobenius error below one.
+Principal-series interpolation gives the table lower bound for split simple groups
+of fixed root datum and their rational central quotients. We also obtain sparse-plus-low-rank
+decompositions for invariant convolution and ordinary tables.
 \end{abstract}
 
 \section{Introduction and results}\label{sec:1}
@@ -125,8 +128,9 @@ $\pi(g)$ by $B_\pi^{-1}\pi(g)B_\pi$, independently for each $\pi$ and $q$.
 \end{theorem}
 
 Thus at order $X=N$ or $M$ the minimum size in either direction is $X(\log X)^{1/2+o(1)}$,
-minimizing also over representation bases in the group case. The upper endpoint $O(X\sqrt{\log X})$
-remains open. The basis quantifier concerns similarities within representations. It excludes
+minimizing also over representation bases in the group case. Section~\ref{sec:7.4} also gives an upper bound of
+$O_{n,\epsilon}(X\sqrt{\log X}\,(\log\log X)^{1+\epsilon})$ for large $X$ using a
+separate cyclic algorithm. The endpoint $O(X\sqrt{\log X})$ remains open. The basis quantifier concerns similarities within representations. It excludes
 arbitrary linear mixing of the $(\dim\pi)^2$ entries of a block. We give no near-linear upper bound
 for every prescribed basis.
 
@@ -143,6 +147,15 @@ perform the change for a whole family by first returning to coset coordinates, w
 element acts by a permutation and phases. The construction includes nongeneric representations,
 split constituents and the scalar sectors needed for both projective quotients. It gives no bound on
 preprocessing time, bit complexity, conditioning or circuit depth.
+
+To see where the width goes, consider a change of frame on a subspace of $F^n$.
+The same matrix acts in many inequivalent representations. In coset coordinates it merely
+permutes lines and changes their phases. The difficulty is to convert to these coordinates
+within the budget for a single scalar character. We first compress the projection from class
+functions to the Whittaker algebra by turning frame changes into frequency choices
+(\sect{5}). We then use the resulting transforms in smaller dimensions to implement the
+frame changes in parabolic induction (\sects{6}{7}). Only after this common operation do we
+separate the inducing pairs for the final multiplicity changes.
 
 The abelian theorem of OpenAI~\cite[Theorem~1.1]{O} now gives the upper bounds in
 Theorem~\ref{thm:main}. Any improvement to the abelian upper endpoint would pass through
@@ -255,9 +268,10 @@ Theorem~\ref{thm:width}, its elementary FFT consequence and Theorem~\ref{thm:nr}
 the circuit preprints \cite{O,G}. The following distinctions specify which results of those papers
 enter the sharper estimates.
 \begin{itemize}
-\item We use \cite[Theorem~1.1]{O} for every sharpened upper bound, the center and adapted-basis
+\item We use \cite[Theorem~1.1]{O} for the upper bounds in Theorems~\ref{thm:main} and~\ref{thm:inc}, the center and adapted-basis
 tests of \sect{7.4}, and every ordinary-table lower bound. The lower bound for a batch in that
-theorem permits sharing gates between blocks.
+theorem permits sharing gates between blocks. The finer upper estimate in \sect{7.4}
+uses Kartal's cyclic program~\cite{Kartal} instead.
 \item For unrestricted representation bases on $S_n,\PGL_n(F)$ and $\PSL_n(F)$ we reduce to
 Theorem~\ref{thm:inc}. Its lower bound uses \cite[\S2.1 and Lemma~2.1]{G} and \cite[\S2 and
 Lemma~3.3]{O}. The rectangle method of \cite{O} tests a copied abelian transform.
@@ -313,8 +327,7 @@ costing $O(qe\log p)=O(q\log q)$. Adjoints have the same bounds.
 
 \begin{costlemma}
 In the uses below, with $B$ polynomial in $q$, the rank cost of replacing the layers by matrices of
-degree $q^{o(1)}$ is $O_n(B\exp(-Q^{.62}))$. This suffices for \NR{} at scale $B\asymp
-M=q^{\Theta_n(1)}$.
+degree $q^{o(1)}$ is $O_n(B\exp(-Q^{.62}))$. This suffices for \NR{} whenever $B=q^{\Theta_n(1)}$.
 \end{costlemma}
 
 To see how the rank bounds combine, begin with a sparse layer. Delete the rows and columns of
@@ -946,9 +959,21 @@ choices of $y$. The Fourier step has this same width. Restriction from a fixed s
 $\mathcal D$ costs a constant factor. At zero split unrestricted labels by scalar character, at
 total cost $O(q^{d_j})$ for a size-$j$ family. Dimension zero has just one sector.
 
-For each fixed frequency and geometric orbit the padded label sets are uniform over the remaining
-subspaces. Use the same tree identifications throughout, keeping each copy index attached to its
-original inducing pair and branching multiplicity. Frame actions on a tensor factor repeat along the
+For clarity, at a nonzero frequency in the first orbit the total charge for the second
+factor over all $L$ and all such frequencies is at most a constant times
+\[
+ (q^{s-1}-1)C_q(s-2,a)\,q B_{c-1}
+ =C_q(s-1,a)(q^{c-1}-1)\,q B_{c-1}\qquad(c\ge2).
+\]
+The factor $B_a$ is common to both counts. In the second orbit the corresponding sum
+per $A$, including zero, is $q^c B_a B_c$ up to a constant. Thus transport to a
+standard row never introduces another factor equal to the size of its orbit.
+
+At each fixed frequency and on each geometric orbit, pad by whole copies of the
+little-group representations, using the same copy indices over every remaining subspace.
+Transport acts within each such family. The added copies thus form invariant summands
+and can be removed by coordinate selection in the decomposed basis. Keep each original
+copy index attached to its inducing pair and branching multiplicity. Frame actions on a tensor factor repeat along the
 other factor's coordinates, already charged in the product budget. This proves the recursive bound.
 
 \subsection{From the mirabolic subgroup to the general linear group}\label{sec:7.2}
@@ -1063,6 +1088,32 @@ order in \sect{4}, each block has order $O_n(X)$ and their sum is $O_n(X)$. The 
 support $O_n(X)$, including all bounded multiplicity unitaries, cost $O_n(X)$ even with copies and
 sums. Summation proves the upper bounds of Theorem~\ref{thm:main}, including adjoints. The rank
 approximations play no role.
+
+\lead{A sharper bound from cyclic transforms}
+In fact, suppose a complex cyclic transform of length $t$ costs $O(t f(t))$ for
+nondecreasing $f\ge1$. The layers just listed give cost $O_n(X f(C_n X))$ for a constant
+$C_n$. A bounded product of cyclic groups is handled one factor at a time. For the
+additive group of $F^j$ with $j>0$, identify it with the additive group of
+$E=\F_{q^j}$. For any nontrivial additive character $\Psi$ of $E$, the pairing
+$\Psi(xy)$ is perfect, so this changes only the labels. In powers of a generator $z$ of
+$E^\times$, the nonzero submatrix has entries $\Psi(z^{a+b})$. This cyclic sum kernel
+uses two cyclic transforms of order $|E|-1$ and a diagonal. The zero row and column cost
+$O(|E|)$. This is Rader's reduction~\cite{Rader} applied to the whole extension field.
+It avoids a factor proportional to the extension degree.
+
+For example, Kartal's exact cyclic program~\cite{Kartal} gives, for every fixed
+$\epsilon>0$, the additional upper bound
+\[
+ O_{n,\epsilon}\bigl(X\sqrt{\log X}\,(\log\log X)^{1+\epsilon}\bigr)
+ \qquad (X\to\infty).
+\]
+Indeed, fix the length and the supplied root of unity. In the transform mode the program
+has separate types for integers, scalar constants and input data. Tests, addresses and loop
+counts depend only on integers. Inversion acts only on scalars, and the instruction multiplying
+two data values is disabled. Thus unrolling the computation gives a linear circuit with
+constant overhead per charged operation. The inverse follows by reversal and scaling.
+The same estimate applies to incidence by the cyclic model of \sect{3}.
+Theorem~\ref{thm:main} uses only the abelian estimate stated above for its upper bound.
 
 \lead{Transposition in arbitrary bases}
 Reverse the graph of a circuit, seeding each readout by the corresponding new input with its readout
@@ -1229,8 +1280,8 @@ number of bits per prime-field coordinate.
 
 \begin{proposition}[Robust affine incidence bound]\label{prop:robust}
 For each fixed $d\ge1$ and all sufficiently large $q$, any complex matrix $D$ of order $h$ with
-$\|D-R\|_F\le 2^{-13}\sqrt h$ needs $\Omega(h\sqrt{\log h})$ gates, even allowing a further rank
-error $o(h)$.
+$\|D-R\|_F\le 2^{-13}\sqrt h$ needs $\Omega(h\sqrt{\log h})$ gates, even allowing a further
+error of rank at most $2^{-81}h$.
 \end{proposition}
 
 We prove the spectral estimate here and the gate comparison in \sect{7.7}.
@@ -1474,7 +1525,7 @@ closure. Conversely, the time index occurs at every corner, so this tensor is a 
  \Phi\bigl(\mathcal C(I_j\otimes D)\bigr)
  =j\Phi(\mathcal C(D))>8H .
 \]
-It follows that $S+jr>\beta jh$. If $r=o(h)$, then $r\le\beta h/2$ eventually, whence
+It follows that $S+jr>\beta jh$. For $r\le 2^{-81}h=\beta h/2$ this gives
 $S>(\beta/2)jh=\Omega(h\sqrt{\log h})$. This proves Proposition~\ref{prop:robust}.\hfill$\square$
 
 Apply this to $D=B$ with $r=0$. The circuit cost in \sect{7.5} is $O_n(L+h)$ for the fixed
@@ -1497,6 +1548,36 @@ the single indicator of trace zero on $\PGL_n$, $S_n$ or $\PSL_n$ has logarithmi
 contains the determinant-restricted incidence matrix up to scaling and relabeling, and the upper
 bound also follows from the full transform and a scalar multiplier.
 \end{proof}
+
+\lead{Relative error on a restricted incidence matrix}
+The incidence lower bound of Theorem~\ref{thm:inc} still holds with any fixed relative
+Frobenius error $0\le\varepsilon<1$, even allowing a separate error of rank $o(P)$.
+The constant may also depend on $\varepsilon$. At error one the zero map suffices.
+
+Indeed let $A$ be the scaled projective matrix of \sect{7.5}, now with $m=d+2$,
+and $A_*=D_0 A E_0$ its zero-padded restriction. Suppose $Y=M+K$ is supported on
+the retained rectangle, where $M$ has a circuit of size $L$, $\rank K=o(P)$ and
+$\|Y-A_*\|_F\le\varepsilon\|A_*\|_F$. The action used in \sect{7.5} has exactly two
+orbits on pairs. For a nonincident pair, take a vector on the line followed by a basis
+of the hyperplane. Hence, with $J_0=\one\one^{\mathsf T}/P$,
+\[
+ \mathbb E_g P_gYQ_g^*=a A_0+bJ_0,\qquad
+ a=\frac{\langle A_0,Y\rangle_F}{P-1},
+ \qquad \langle U,V\rangle_F=\tr(U^*V).
+\]
+Here $A_0,J_0$ are orthogonal and fixed. Since $\|A_*\|_F^2=\kappa\|A\|_F^2$,
+\[
+ \operatorname{Re}\langle A,Y\rangle_F\ge(1-\varepsilon)\kappa\|A\|_F^2,
+ \qquad |\langle A-A_0,Y\rangle_F|\le\lambda\|Y\|_F=o(P).
+\]
+Thus $|a|\gg_{c,\varepsilon}1$, as $\|A\|_F^2=P-1+\lambda^2\sim P$ and
+$\kappa\gg_c1$. The average of $k$ independent translates has expected squared
+deviation from its mean at most $\|Y\|_F^2/k=O(P/k)$. Subtract $bJ_0$, divide by $a$
+and add $\lambda J_0$. For sufficiently large fixed $k$ some choice of translates
+therefore gives, on the affine charts, error at most $2^{-13}\sqrt h$ from $R$.
+The operations on $M$ and the rank-one matrix $J_0$ cost $O_k(L+P)$, while the translated
+copies of $K$ contribute rank at most $k\rank K=o(h)$. Proposition~\ref{prop:robust}
+gives the assertion. This averaging needs no operator-norm bound on $Y$.
 
 \section{Integral convolution in the Whittaker corner}\label{sec:8}
 
@@ -1648,9 +1729,14 @@ coset lines can use unnormalized coordinates by extending a representative by ph
 and extracting at the representative. Projections by averaging multiply by inverse orbit sizes, all
 powers of $q$. In the monomial orbit calculation of \sect{6.1} the stabilizer phase is the
 restriction of an $F$-linear functional followed by $\psi_s$ since on the stabilizer intersection
-the two simple-root sums are linear in the matrix increments. They descend to the projected subgroup
-by compatibility and extend $F$-linearly. A functional vanishing after $\psi_s$ on an $F$-space is
-zero, by scaling. Thus all orbit decisions and frequency offsets can be chosen independent of $s$.
+the two simple-root sums are linear in the matrix increments.
+More explicitly, for a line represented by $g$ with processed subgroups $A,B$,
+the pairs $(u,v)\in (A\rtimes V)\times B$ satisfying $ug=gv$ obey a linear system
+in $u-I,v-I$. Its image in $V$ is the stabilizer. Two lifts of the same translation
+differ by a stabilizer pair in $A\times B$, on which the phase difference vanishes
+for a compatible line. Indeed, a functional vanishing after $\psi_s$ on an $F$-space is
+zero by scaling. The difference therefore descends to an $F$-linear functional on the
+projected subgroup and extends to $V$. Thus all orbit decisions and frequency offsets can be chosen independent of $s$.
 This proves that the forward and reverse left and right computations use the asserted layers over
 $K$.
 
@@ -2014,22 +2100,45 @@ The time-expansion rank comparisons use partial-sum circuits with one to five ti
 $1009$. The general closure statement in \sect{7.7} is the external lemma cited there.
 
 \lead{Formalization}
-The Lean~4 formalization covers Fourier inversion and central convolution in complex Wedderburn coordinates, the scalar-center reduction for $\GL_n(\F_q)$ and selected finite incidence, interpolation and rank estimates, leaving the full proofs of Theorems~\ref{thm:main}--\ref{thm:nr} outside its scope.
-The finite circuit reductions include transposition and the passage from width to size under an
-abelian block bound. For non-rigidity, Lean tracks rank and sparsity under sums, products and
-transposition. The full proofs remain analytic. In particular, the factorizations for the four
-families, the spectral lower bound for incidence and the asymptotic rank savings are outside Lean.
+The Lean~4 companion proves finite reductions used in Theorems~\ref{thm:main}--\ref{thm:nr}.
+None of the five theorems is formalized in full. The Python tests above supply no
+premises for the Lean proofs.
 
-The theorem \texttt{recover\_column} proves a word-indexed variant of \eqref{eq:11.2} with shifts of degree at most $|W|$.
-Each position indexed by $W$ contributes either $1$ or a separating character. Distinct words
-can give the same monomial. The set $\Gamma$ in \sect{11.2} uses monomials of degree at most
-$|W|-1$. The exported identity gives no such support bound, and \texttt{interpolation} requires
-a good shifted row for every word, even when its coefficient vanishes.
+In complex Wedderburn coordinates Lean proves both inverse identities and the scalar
+factorization of central convolution. For $\GL_n(F)$ it constructs the cyclic batch of
+\sect{7.4} using a sum kernel after negating the second coset coordinate. Its lower bound
+assumes the shared-gate abelian estimate and a size threshold. The trace reduction
+uses a matrix representation. Passing to projective classes via lifts requires the
+separate argument in \sect{7.5}. The circuit model charges
+weighted binary gates, including isolated scalings. For $L$ gates and $r$ outputs the
+formal transpose bound is $2L+r$. The width argument assumes both a supplied factorization
+and the abelian block bound. The projection recursion assumes the ordered factorization
+and phase laws. The construction of the four families of bases and the counts in
+\sects{5}{7} remain analytic, as does the sharper cyclic estimate in \sect{7.4}.
 
-The companion contains 117 source theorems. The checker \texttt{nanoda\_bin} verified 59,013
-declarations, including dependencies and generated declarations. The proofs contain no
-\texttt{sorry} placeholders and use only the standard axioms \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}.
+On the quotient $E^\times/F^\times$ of a finite field extension, Lean reduces
+restricted incidence for a linear form to the quotient character transform. The mask estimate assumes the averaging identity and squared
+norm bounds. The checked identities include the Gram matrix of the completion
+$q^{1+d/2}\widetilde R$, the sum for the six local transforms on the slice $v=v'$ in
+\eqref{eq:7.6}, and the complementary projections. The gate estimate assumes the
+spectral stability, excess and closure inequalities, with $m\ge144$, $j\ge\sqrt m/6$
+and $r\le h/2^{81}$. The projective reduction, the derivation of
+these inequalities for the copied tensor and the relative-error argument for restricted
+incidence are outside the formalization.
+
+The theorem \texttt{recover\_column} proves a word-indexed variant of \eqref{eq:11.2}.
+Each position indexed by $W$ contributes either $1$ or a separating character.
+Different words can give the same monomial. The exported shifts have degree at most $|W|$,
+whereas $\Gamma$ in \sect{11.2} uses degree at most $|W|-1$. The formal interpolation
+requires a good shifted row for every word, including those with zero coefficient.
+The formal table lower bound assumes a separating family, the regular rectangle, bounds on
+the exceptional sets, size thresholds and the abelian lower bound. Extracting the
+rectangle from the ordinary table or its inverse remains analytic.
+
+For \NR{} the companion proves finite trimming,
+sum, product and transpose bounds. The asymptotic savings and the descent arguments remain
+analytic. The archived export uses only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
 
 \appendix
 \section{Alternative lower bounds in restricted ranges}\label{sec:A}
@@ -2147,7 +2256,7 @@ entirely.
 \section*{Author contributions and use of AI}
 \phantomsection
 \addcontentsline{toc}{section}{Author contributions and use of AI}
-This work was carried out with AI assistance from Antigravity and Codex for literature synthesis, proof exploration, computational verification, Lean 4 formalization, and manuscript preparation. All mathematical statements, proofs, and computations were independently audited and verified by the authors, who take full responsibility for the content.
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed the manuscript, and take full responsibility for its content. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript preparation and editing.
 
 \begingroup
 \small
@@ -2162,7 +2271,7 @@ In \emph{Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Comput
 
 \bibitem[BPSGO]{BPSGO}
 C. Bruinsma, P. M. Posta, J. Stokvis, D. Grinko and M. Ozols.
-Quantum Fourier transform toolbox. \arxiv{2608.28573}, 2026.
+Quantum Fourier transform toolbox. \arxiv{2608.28573}, August 28, 2026, revised September 30, 2026.
 
 \bibitem[C]{Carter}
 R. W. Carter. \emph{Simple Groups of Lie Type}.
@@ -2188,7 +2297,7 @@ Chevalley groups with applications to derangements}.
 \emph{Trans. Amer. Math. Soc.} \textbf{364} (2012), no.~6, 3023--3070.
 
 \bibitem[G]{G}
-M. Gladden. \href{https://hexagonmath.org/pdf/2612.08182v2}{Linear circuits for Fourier transforms with dense error}. Hexagon 2612.08182, 2026.
+M. Gladden. \href{https://hexagonmath.org/pdf/2612.08182v2}{Linear circuits for Fourier transforms with dense error}. Hexagon 2612.08182, December 26, 2026.
 
 \bibitem[Gr]{Green}
 J. A. Green.
@@ -2199,6 +2308,11 @@ J. A. Green.
 C. C.-Y. Hsu and C. Umans.
 \doi{10.1145/3301313}{A new algorithm for fast generalized DFTs}.
 \emph{ACM Trans. Algorithms} \textbf{16} (2020), no.~1, article 4, 1--20.
+
+\bibitem[Ka]{Kartal}
+H. Z. Kartal.
+\href{https://github.com/bigospeedrun/verifier/blob/711db82178af98beddcb5a8b2be5a0ec9388b075/submissions/dft/halitziyakartal-halitziyav10-logception2/Submission.lean\#L1244-L1251}{Exact discrete Fourier transform program, theorem \texttt{Race.bound}}.
+Lean source, December 18, 2026.
 
 \bibitem[K]{Kivva}
 B. Kivva.
@@ -2234,7 +2348,7 @@ The sparsity of character tables over finite reductive groups and its additive a
 OpenAI. \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{The logarithmic exponent of finite Fourier transforms}. Preprint, November 24, 2026.
 
 \bibitem[ATG]{ATG}
-OpenAI. \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}. Preprint, December 2026.
+OpenAI. \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}. Preprint dated December 9, 2026, December 11 edition.
 
 \bibitem[PWZ]{PWZ}
 R. Pink, T. Wedhorn and P. Ziegler.
@@ -2244,6 +2358,11 @@ R. Pink, T. Wedhorn and P. Ziegler.
 \bibitem[Q]{Qu}
 X. Qu. On explicit computation of Curtis homomorphisms for $\GL(n,\F_q)$.
 \arxiv{2209.03389}, 2022.
+
+\bibitem[R]{Rader}
+C. M. Rader.
+\doi{10.1109/PROC.1968.6477}{Discrete Fourier transforms when the number of data samples is prime}.
+\emph{Proc. IEEE} \textbf{56} (1968), no.~6, 1107--1108.
 
 \bibitem[S]{Sadhu}
 A. Sadhu. \href{https://github.com/Alphoenixx/preprints/blob/7f9858dafaea3228fb46eae380836b591cd6d0c2/preprints/An-Efficient-Quantum-Fourier-Transform-over-Finite-General-Linear-Groups-December-25-2026/paper.pdf}{An efficient quantum Fourier transform over finite general linear groups}. Preprint, December 25, 2026, revised December 26, 2026.
