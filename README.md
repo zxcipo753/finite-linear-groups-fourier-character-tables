@@ -4,7 +4,7 @@ Qian Peng and Peiwei Wu · December 26, 2026
 
 [Manuscript](main.pdf) · [LaTeX source](main.tex) · [Lean 4 companion](finite-linear-fft-lean4-l94.tar.xz) · [Citation](CITATION.cff) · [MIT license](LICENSE)
 
-[Published source edition on Zenodo](https://doi.org/10.5281/zenodo.25667492) · [SHA-256 checksums](SHA256SUMS.txt)
+[Published source edition on Zenodo](https://doi.org/10.5281/zenodo.25673151) · [SHA-256 checksums](SHA256SUMS.txt)
 
 For fixed dimension and arbitrary prime powers, the full transforms and ordinary character tables of GL, SL, PGL and PSL have logarithmic exponent 1/2 in both directions. The upper bounds use constructed unitary bases. The lower bounds allow independent similarities in each irreducible representation. Section 2 identifies the external circuit theorems and discusses prior work. Section 7.4 explains the additional rate obtained from a separate cyclic algorithm. Section 7.7 extends the restricted incidence lower bound to every fixed relative Frobenius error below one.
 
